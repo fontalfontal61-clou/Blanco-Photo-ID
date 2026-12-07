@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="ht">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blanco Photo ID</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#06449f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Blanco Photo ID">
+<style>
+:root{--blue:#0865df;--navy:#06449f;--pale:#edf4fc;--line:#c8d6e8;--ink:#111827}
+*{box-sizing:border-box}body{margin:0;background:#eaf0f8;color:var(--ink);font:16px Arial,sans-serif}
+.app{max-width:1500px;margin:12px auto;background:#f9fbff;border:1px solid #cbd8e8;border-radius:18px;padding:14px;box-shadow:0 8px 28px #17365d18}
+header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:12px}
+h1{margin:0;background:var(--navy);color:white;border-radius:14px;padding:12px 24px;font-size:clamp(22px,3vw,38px)}
+header p{font-style:italic;color:var(--navy);font-size:clamp(15px,2vw,26px);margin:0}
+.layout{display:grid;grid-template-columns:minmax(280px, .95fr) minmax(300px,1.2fr) minmax(280px,.9fr);gap:14px}
+.panel{min-width:0}.controls{display:flex;flex-direction:column;gap:10px}
+button,.filebtn{border:1px solid var(--line);background:#edf3fa;border-radius:12px;padding:11px 12px;font-size:16px;font-weight:700;cursor:pointer;color:#172033}
+button:hover,.filebtn:hover{filter:brightness(.97)}button.primary{background:var(--blue);color:white;border-color:var(--blue)}
+button.active{background:var(--blue);color:white;border-color:var(--blue)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.presetrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dimrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dimrow label{font-weight:bold}.dimrow input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:17px;margin-top:5px}
+.mobonly{display:none}@media(max-width:650px){.mobonly{display:block}}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tabcontent{display:flex;flex-direction:column;gap:12px;padding:8px 2px}
+.range{display:grid;grid-template-columns:72px 1fr 66px;align-items:center;gap:8px;font-weight:bold}
+input[type=range]{width:100%;accent-color:var(--blue)}
+output{background:white;border:1px solid var(--line);border-radius:9px;text-align:center;padding:7px}
+.big{font-size:19px;padding:15px}
+.colors{display:flex;gap:10px;flex-wrap:wrap}.swatch{width:38px;height:38px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px #9aabc0;cursor:pointer}.swatch.selected{box-shadow:0 0 0 3px var(--blue)}
+.suitgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.suit{padding:5px;min-height:70px;font-size:12px}
+.previewwrap{height:min(78vh,850px);min-height:440px;background:#fff;border:3px solid var(--blue);border-radius:16px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+#preview{max-width:100%;max-height:100%;object-fit:contain}
+.empty{color:#607086;text-align:center;padding:25px;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}.persons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.sheethead{background:var(--navy);color:white;text-align:center;padding:12px;border-radius:13px;font-size:22px;font-weight:bold}
+.sheetnote{text-align:center;font-weight:bold;margin:8px 0}
+.sheet{background:white;border:1px solid #d1d9e4;padding:var(--pad,0);padding-left:var(--pl,var(--pad,0));display:grid;grid-template-columns:repeat(var(--cols,4),var(--wp,24%));column-gap:var(--gx,1.5%);row-gap:var(--gy,2%);justify-content:center;align-content:center;aspect-ratio:3/2;width:100%;overflow:hidden}
+.tile{border:1px solid #888;aspect-ratio:35/45;overflow:hidden;background:white;display:flex;align-items:center;justify-content:center}
+.tile img{width:100%;height:100%;object-fit:cover}
+.status{text-align:center;font-weight:bold;margin:10px;color:#087a39}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+small{color:#536277;line-height:1.4}
+.brandbox{display:flex;align-items:center;gap:10px;color:var(--navy);line-height:1.1;font-size:18px}.brandbox img{height:60px;width:60px;object-fit:contain;border-radius:14px;cursor:pointer}.brandbox button{padding:2px 7px;font-size:12px;border-radius:8px}.hidden{display:none!important}select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:16px;margin-top:5px;background:#fff;color:var(--ink)}.opt label{display:block;font-weight:bold;margin:8px 0}.opt summary{cursor:pointer;margin-bottom:4px}.tile.ph{border:0;visibility:hidden}.opt ol{padding-left:20px;margin:6px 0;font-size:.88rem;color:#364457;line-height:1.45}
+.leftwrap{min-width:0}.center{position:sticky;top:8px;align-self:start}
+@media(max-width:650px){.leftwrap{display:contents}.left{order:1}.center{order:2;top:0;z-index:30;background:#fff;padding:4px 0 6px;box-shadow:0 6px 10px -8px rgba(0,0,0,.45)}.left2{order:3}.right{order:4}.previewwrap{min-height:230px!important;height:42vh!important}.center .persons{margin-bottom:4px}}
+@media(max-width:1000px){.layout{grid-template-columns:1fr 1fr}.right{grid-column:1/-1}.previewwrap{min-height:400px}}
+@media(max-width:650px){.app{margin:0;padding:9px;border-radius:0}.layout{grid-template-columns:1fr}.right{grid-column:auto}header{align-items:flex-start;flex-direction:column}.previewwrap{min-height:420px;height:65vh}}
+@media print{body{background:white}.app header,.left,.left2,.leftwrap,.center,.right .sheethead,.right .sheetnote,.right .status,.no-print{display:none!important}.app{margin:0;padding:0;border:0;box-shadow:none}.layout{display:block}.right{display:block}.sheet{border:0!important;width:var(--pw)!important;height:var(--ph)!important;aspect-ratio:auto!important;grid-template-columns:repeat(var(--cols),var(--wmm))!important;column-gap:var(--gmm)!important;row-gap:var(--gmm)!important;padding:var(--padm,0)!important;padding-left:var(--plm,var(--padm,0))!important;overflow:hidden}.tile{break-inside:avoid;border:.2mm solid #999;width:var(--wmm);height:var(--hmm);aspect-ratio:auto!important}.sheet.nocut .tile{border-color:transparent}.tile.ph{border:0!important}.tile img{object-fit:cover}}
+</style>
+<style id="pgStyle"></style>
+</head>
+<body>
+<div class="app">
+<header><div class="brandbox"><img id="logo" alt="Blanco Photo ID" title="Klike pou chwazi pwòp logo ou"><strong>Blanco<br>Photo ID</strong><button id="logoRst" title="Remèt logo orijinal la" aria-label="Remèt logo orijinal la">↺</button><input id="logoUp" type="file" accept="image/*" hidden></div><h1>Photos d’identité</h1><p>Bon jan kalite, rapid, fasil pou itilize</p><button id="installBtn" class="primary no-print">📲 Enstale app la</button></header>
+<div class="layout">
+<div class="leftwrap controls"><section class="panel left controls">
+<div class="presetrow">
+<button data-size="35,45">35 × 45 mm</button><button data-size="50,50">50 × 50 mm</button><button id="customBtn" class="primary">Autre</button>
+</div>
+<strong>Gwosè koutim (mm)</strong>
+<div class="dimrow"><label>Lajè :<input id="wmm" type="number" min="10" max="100" value="40"></label><label>Wotè :<input id="hmm" type="number" min="10" max="100" value="50"></label></div>
+<label class="filebtn primary" style="text-align:center">📷 Chwazi foto <input id="upload" type="file" accept="image/*" hidden></label>
+</section>
+<section class="panel left2 controls">
+<button id="autoFix" class="big" style="background:#12a653;border-color:#0e8a43;color:#fff;width:100%">✨ Repare foto a otomatik (paspò)</button>
+<div id="autoMsg" class="no-print" role="status" style="display:none;border:2px solid var(--blue);border-radius:12px;padding:10px;background:#fff;font-size:14px;line-height:1.5"></div>
+<button id="autoUndo" class="hidden no-print">↩ Anile repare otomatik la</button>
+<div class="tabs">
+<button class="active" data-tab="placement">◎ Placement</button><button data-tab="clothes">👔 Vètman</button>
+</div>
+<div id="placement" class="tabcontent">
+<div class="range"><span>Zoom</span><input id="zoom" type="range" min="50" max="300" value="100"><output id="zoomVal">100%</output></div>
+<div class="range"><span>Wotasyon</span><input id="rotate" type="range" min="-45" max="45" value="0"><output id="rotateVal">0°</output></div>
+<div class="range"><span>Kote</span><input id="posx" type="range" min="-50" max="50" value="0"><output id="posxVal">0</output></div>
+<div class="range"><span>Wotè</span><input id="posy" type="range" min="-50" max="50" value="0"><output id="posyVal">0</output></div>
+<div id="pad2" style="display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin:10px auto;touch-action:manipulation">
+<span></span><button data-m="u">▲</button><span></span>
+<button data-m="l">◀</button><button data-m="c" title="Santre">⌖</button><button data-m="r">▶</button>
+<button data-m="rl" title="Pivote agòch">⟲</button><button data-m="d">▼</button><button data-m="rr" title="Pivote adwat">⟳</button>
+</div>
+<button id="reframe" class="big" style="width:100%">⤢ Re-cadre foto a (zoom, wotasyon, pozisyon)</button>
+<small>Chwazi Moun 1 oswa Moun 2 anlè foto a, epi ajiste l apa. Ou ka rale foto a tou pou deplase l.</small>
+</div>
+<div id="retouch" class="tabcontent hidden">
+<button class="mobonly" data-goto-photo>👁️ Gade foto a</button>
+<div id="bgBox" style="border:2px solid var(--blue);border-radius:12px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:8px"><strong>🖼️ Aryè plan foto a</strong>
+<button id="localBg" class="primary big">🧹 Efase aryè plan foto a</button>
+<div class="range"><span>Tolerans</span><input id="btol" type="range" min="10" max="90" value="40"><output id="btolVal">40</output></div>
+<button id="restoreBg">↺ Remèt fon an</button>
+<small>Fon lokal la mache san entènèt, pi byen si fon an se yon sèl koulè (miray, rido). Ogmante Tolerans si rès fon rete; bese l si cheve oswa po disparèt.</small>
+<strong>Koulè dèyè a :</strong>
+<div class="colors" id="colors">
+<button class="swatch selected" data-color="#ffffff" style="background:#fff"></button>
+<button class="swatch" data-color="#0877ed" style="background:#0877ed"></button>
+<button class="swatch" data-color="#ef1024" style="background:#ef1024"></button>
+<button class="swatch" data-color="#12a653" style="background:#12a653"></button>
+<button class="swatch" data-color="#aeb4bb" style="background:#aeb4bb"></button>
+<button class="swatch" data-color="#000000" style="background:#000"></button>
+</div>
+<button id="applyBg" class="primary">🎨 Aplike koulè a</button>
+<small>Retire dèyè a itilize sèvis AI sou entènèt; premye itilizasyon an bezwen koneksyon entènèt.</small>
+</div>
+<hr style="border:0;border-top:1px solid var(--line);width:100%;margin:2px 0">
+<div id="skinBox" style="border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:8px">
+<strong>🎚️ Lumyè po a</strong>
+<label>Tip po<select id="skinType"><option value="d">Fonse anpil (25–35 %)</option><option value="m" selected>Mawon / metis fonse (35–50 %)</option><option value="l">Klè (60–75 %)</option></select></label>
+<div id="skinBar" style="position:relative;height:16px;border-radius:8px;background:linear-gradient(90deg,#000,#fff);border:1px solid var(--line);overflow:visible"><div id="skinRange" style="position:absolute;top:-2px;bottom:-2px;border:2px solid var(--blue);border-radius:6px;background:rgba(8,101,223,.18)"></div><div id="skinMark" style="position:absolute;top:-6px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid #e11d48;transform:translateX(-6px);display:none"></div></div>
+<div id="skinRes" style="font-weight:700">Lumyè po a : —</div>
+<div id="skinMsg" style="font-size:13px;line-height:1.35"></div>
+<div class="actions"><button id="skinMeasure">📏 Mezire</button><button id="skinFix" class="primary">✨ Korije lumyè a</button></div>
+<details><summary style="cursor:pointer;font-size:13px"><b>Konsèy pou pran foto a</b></summary><small>
+• Pa twò ekspoze foto a pou « fè po a pi klè » : sa fè l gri ak delave.<br>
+• Mezire lumyè a sou vizaj la (mezi spot), epi korije −1/3 rive +1/3 IL selon po a. Mezi otomatik la souvan twò fonse oswa twò klè.<br>
+• Kite ti reflè dou sou pomèt, fwon ak nen : yo bay relyèf san yo pa boule pati ki pi klè yo.<br>
+• Itilize yon limyè sou kote oswa an dyagonal, ak yon sous ki laj epi dou.<br>
+• Regle balans blan an sou yon kat gri (oswa yon gri nèt). Po a dwe sou « liy po a » (anviron 11 è sou vectorscope) kèlkeswa koulè po a.<br>
+App la kapab sèlman korije limyè sou foto ki deja pran ; rès yo se pou moman ou ap pran foto a.</small></details>
+</div>
+<div class="range"><span>Limyè</span><input id="br" type="range" min="50" max="150" value="100"><output id="brVal">100%</output></div>
+<div class="range"><span>Kontras</span><input id="co" type="range" min="50" max="150" value="100"><output id="coVal">100%</output></div>
+<div class="range"><span>Koulè</span><input id="sa" type="range" min="0" max="200" value="100"><output id="saVal">100%</output></div>
+<div style="border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:6px"><strong>🎨 Koulè po a (sou po moun nan sèlman)</strong>
+<div class="range"><span>🔴 Wouj</span><input id="tnR" type="range" min="-50" max="50" value="0"><output id="tnRVal">0</output></div>
+<div class="range"><span>🟡 Jòn</span><input id="tnY" type="range" min="-50" max="50" value="0"><output id="tnYVal">0</output></div>
+<div class="range"><span>🟢 Vèt</span><input id="tnG" type="range" min="-50" max="50" value="0"><output id="tnGVal">0</output></div>
+<div class="range"><span>🩵 Siyan</span><input id="tnC" type="range" min="-50" max="50" value="0"><output id="tnCVal">0</output></div>
+<div class="range"><span>🔵 Ble</span><input id="tnB" type="range" min="-50" max="50" value="0"><output id="tnBVal">0</output></div>
+<div class="range"><span>🟣 Mazanta</span><input id="tnM" type="range" min="-50" max="50" value="0"><output id="tnMVal">0</output></div>
+<small>Ale sou goch pou retire koulè a, sou dwat pou ajoute l. Fon an, rad yo ak cheve yo pa chanje.</small></div>
+<div class="range"><span>Lise po</span><input id="sm" type="range" min="0" max="100" value="0"><output id="smVal">0%</output></div>
+<div class="range"><span>Netete</span><input id="sh" type="range" min="0" max="100" value="0"><output id="shVal">0%</output></div>
+<div class="range"><span>Korije flou</span><input id="fl" type="range" min="0" max="100" value="0"><output id="flVal">0%</output></div>
+<small>Si foto a flou : ogmante <b>Korije flou</b> piti piti (anviwon 30–60 %). Si w monte twò wo, foto a ap gen grenn ak liy ki twò di. <b>Netete</b> bay yon ti netete an plis.</small>
+<button id="reMode">👁️ Korije je wouj (klike sou chak je)</button>
+<div class="range"><span>Gwosè</span><input id="rr" type="range" min="1" max="10" value="3"><output id="rrVal">3%</output></div>
+<div class="actions"><button id="reUndo">Anile dènye</button><button id="reClear">Retire tout</button></div>
+<small>Klike bouton an, epi klike sou mitan chak je wouj nan foto a (ou ka zoome anvan). Ajiste Gwosè a si sèk la twò piti oswa twò gwo. Klike bouton an ankò pou fini.</small>
+<button class="mobonly" data-goto-photo>👁️ Gade foto a</button>
+<button id="retReset">Rekòmanse retouch</button>
+
+
+</div>
+<div id="clothes" class="tabcontent hidden">
+<button class="mobonly" data-goto-photo>👁️ Gade foto a</button>
+
+<label class="filebtn primary big" style="text-align:center;font-size:16px">👔 Chwazi vètman nan telefòn / òdinatè<input id="clothUp" type="file" accept="image/*" hidden></label>
+<div class="range"><span>Gwosè</span><input id="cls" type="range" min="30" max="200" value="100"><output id="clsVal">100%</output></div>
+<div class="range"><span>Wotè</span><input id="cly" type="range" min="-50" max="50" value="0"><output id="clyVal">0</output></div>
+<div class="range"><span>Kote</span><input id="clx" type="range" min="-50" max="50" value="0"><output id="clxVal">0</output></div>
+<div id="neckBox" style="border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:8px">
+<strong>👔 Pwent kou a (kote veste a rive anba kou moun nan)</strong>
+<style>.tp{display:grid;grid-template-columns:repeat(3,44px);gap:5px;justify-content:center}.tp button{padding:8px 0;font-size:16px;touch-action:manipulation;user-select:none}.tpc{text-align:center;color:var(--blue);align-self:center}</style>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div style="text-align:center"><b>Pwent agòch</b><div class="tp"><span></span><button data-tip="L" data-d="u">▲</button><span></span><button data-tip="L" data-d="l">◀</button><span class="tpc">●</span><button data-tip="L" data-d="r">▶</button><span></span><button data-tip="L" data-d="d">▼</button><span></span></div></div>
+<div style="text-align:center"><b>Pwent adwat</b><div class="tp"><span></span><button data-tip="R" data-d="u">▲</button><span></span><button data-tip="R" data-d="l">◀</button><span class="tpc">●</span><button data-tip="R" data-d="r">▶</button><span></span><button data-tip="R" data-d="d">▼</button><span></span></div></div>
+</div>
+<div style="text-align:center"><b>Pwent anba V a</b> <button data-tip="C" data-d="l" style="padding:6px 14px">◀</button> <button data-tip="C" data-d="u" style="padding:6px 14px">▲</button> <button data-tip="C" data-d="d" style="padding:6px 14px">▼</button> <button data-tip="C" data-d="r" style="padding:6px 14px">▶</button></div>
+<button id="neckShape">V Fòm kou a : V</button>
+<div class="range"><span>Po kou</span><input id="ntl" type="range" min="20" max="200" value="90"><output id="ntlVal">90</output></div>
+<div class="range"><span>Lonbraj</span><input id="nsh" type="range" min="0" max="100" value="0"><output id="nshVal">0</output></div>
+<small><b>Po kou</b> : ogmante l si ou wè rès po kou a disparèt ; bese l si rès vètman orijinal la (tras la) rete anba kou a. <b>Lonbraj</b> : mete 0 pou pa gen liy nwa antoure V a.</small>
+<button id="neckReset">↺ Remèt kou a</button>
+<small>Kou a gen fòm <b>V</b> : de pwent anlè (gwo pwen ble yo, kote veste a rive sou kou a) ak yon pwent anba (pwen blan an). <b>Rale pwen yo dirèkteman sou foto a</b> oswa itilize bouton yo. Kenbe bouton an pou l kontinye. Mete de pwent anlè yo bò kou moun nan pou V a fèmen byen sou chemiz la.</small>
+</div>
+<div id="collarBox" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:8px">
+<button id="collarBtn">👔 Fèmen kòlèt chemiz la</button>
+<div id="collarOpts" style="display:none;flex-direction:column;gap:8px">
+<small>Gen yon <b>flèch ↔</b> bò chak pwent chemiz la. <b>Pwent agòch</b>: rale l agòch pou <b>ouvri</b>. <b>Pwent adwat</b>: rale l agòch pou <b>fèmen</b> (rale l adwat pou ouvri l ankò). Menm bagay la pou <b>kou chemiz la</b> (↔ anlè, kote kòlèt la touche kou a): flèch agòch la ouvri, flèch adwat la fèmen.</small>
+<label style="display:flex;gap:8px;align-items:center;font-weight:bold"><input type="checkbox" id="ccb"> Ti bouton (si pa gen kravat)</label>
+<label style="display:flex;gap:8px;align-items:center;font-weight:bold">Koulè kòlèt: <input type="color" id="ccol" value="#ffffff" style="width:44px;height:32px"> <button id="ccAuto" style="padding:4px 8px;font-size:13px">Otomatik</button></label>
+<button id="ccReset">↺ Remèt kòlèt la</button>
+</div></div>
+<div id="pad" style="display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin:10px auto;touch-action:manipulation">
+<span></span><button data-m="u">▲</button><span></span>
+<button data-m="l">◀</button><button data-m="c" title="Santre">⌖</button><button data-m="r">▶</button>
+<button data-m="rl" title="Pivote agòch">⟲</button><button data-m="d">▼</button><button data-m="rr" title="Pivote adwat">⟳</button>
+</div>
+<div style="text-align:center;margin-bottom:8px"><button id="cflip">⇄ Vire vètman an</button> <b>Pivote: <span id="crVal">0°</span></b></div>
+<label style="display:flex;gap:8px;align-items:center;font-weight:bold"><input type="checkbox" id="chide" checked> Kache vètman orijinal la (pa kite l parèt dèyè)</label>
+<div class="range"><span>Nivo</span><input id="hof" type="range" min="-15" max="25" value="2"><output id="hofVal">2</output></div>
+<small style="display:block;margin:6px 0"><b>Rale sou foto a :</b> mete kurseur la oswa dwèt ou sou veste a epi rale l pou deplase l. Rale yon <b>pwen ble ◀ ▶</b> ki sou chak bò veste a (◀ ▶ anlè ak nan mitan: lajè veste a). Pou efase rès vètman orijinal la ki sòti deyò veste a, itilize 🖌️ Pinceau a anba. pou fè l pi laj oswa pi etwat (kurseur la tounen yon sèl flèch). Wou sourit la (oswa de dwèt) chanje gwosè tout veste a.<br><b>Kou kostim nan :</b> itilize bouton « Pwent kou a » yo.<br><b>Klavikil :</b> sou chak klavikil veste a gen yon flèch ▲ (monte) ak yon flèch ▼ (desann). Yo deplase sèlman pati anlè a (zepòl la); rès veste a rete menm kote. Kenbe flèch la pou l kontinye.</small>
+<button id="clothReset">↺ Remèt fòm veste a</button>
+<strong style="display:block;margin-top:10px">🖌️ Pinceau (efase rès vètman orijinal la)</strong>
+<div class="range"><span>Gwosè</span><input id="brs" type="range" min="1" max="12" value="4"><output id="brsVal">4</output></div>
+<div class="range"><span>Tolerans</span><input id="btl" type="range" min="15" max="150" value="70"><output id="btlVal">70</output></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><button id="brushOn">🖌️ Pinceau: ETENN</button><button id="skinPick">🎯 Chwazi koulè po</button><button id="brushUndo">↶ Defèt</button><button id="brushClear">🗑 Efase tout</button></div>
+<small>Aktive pinceau a, epi <b>kòmanse chak kout sou vètman orijinal la</b> (pa sou figi a). Pinceau a efase sèlman koulè vètman sa a: po, figi ak veste a pa chanje menm si w pase sou yo. Pou plis sekirite, klike 🎯 Chwazi koulè po epi touche po moun nan: pinceau a pa janm efase yon pikxèl ki pi pre koulè po a pase koulè vètman an. Tolerans ba = pi presi (si rès vètman an rete, ogmante l; si l manje po a, bese l).</small>
+<button id="clothKey">Retire fon blan vètman an</button>
+<div class="range"><span>Fòs</span><input id="ctol" type="range" min="5" max="80" value="25"><output id="ctolVal">25</output></div>
+<button id="clothErase">👆 Efase yon pati (klike sou li)</button>
+<div class="actions"><button id="clothUndo">Anile dènye</button><button id="clothDel">Retire vètman</button></div>
+<small>"Retire fon an" efase sèlman fon blan ki konekte ak kwen foto vètman an. Chemiz blan an, kòl la ak kravat la rete. Si yon pati fon rete, klike "Efase yon pati" epi klike sou li nan foto a. Si yon pati chemiz la efase tou, bese Fòs la. Ajiste gwosè ak pozisyon vètman an pou l tonbe sou kou a. "Kache vètman orijinal la" kouvri vètman ki nan foto orijinal la ak koulè dèyè a, pou l pa parèt dèyè vètman Pinterest la. Si l kache twòp kou a, monte "Nivo" a; si vètman orijinal la toujou parèt, bese l. Pou pi bon rezilta, itilize "Supprimer arrière-plan" anvan.</small>
+</div>
+<div class="actions no-print"><button id="reset">Rekòmanse</button><button id="download" class="primary" disabled>✓ Telechaje Foto</button></div>
+</section></div>
+<section class="panel center">
+<div class="persons no-print"><button class="active" data-person="0">Moun 1</button><button data-person="1">Moun 2</button></div>
+<div class="previewwrap"><canvas id="preview" width="600" height="750"></canvas><div class="empty" id="empty">Chwazi yon foto pou kòmanse</div></div>
+<div class="actions no-print" style="margin-top:8px"><button data-tab="retouch">◐ Retouch</button><button id="photoDel">🗑️ Efase foto a</button></div>
+</section>
+<section class="panel right">
+<div class="sheethead" id="shHead">Planch 6 × 4 pous</div>
+<div class="sheetnote">1 moun : 6, 4 ou 2 foto &nbsp; | &nbsp; 2 moun : 4 foto chak</div>
+<div class="dimrow no-print" style="margin-bottom:8px">
+<label>Konbyen moun ?<select id="people"><option value="1">1 moun</option><option value="2">2 moun</option></select></label>
+<label>Kantite foto / moun<select id="copies"><option value="6">6 foto</option><option value="4">4 foto</option><option value="2">2 foto</option></select></label>
+</div>
+<label class="filebtn no-print" style="display:block;text-align:center;margin-bottom:8px">Ajoute 2yèm moun <input id="upload2" type="file" accept="image/*" hidden></label>
+<div class="sheet" id="sheet"></div>
+<div class="status" id="shStat">🟢 Fòma enprime : 6 × 4 pous</div>
+<details class="no-print opt" open><summary><strong>Opsyon enprime</strong></summary>
+<label>Tip papye<select id="ptype"><option value="g" selected>Briyan (Glossy)</option><option value="m">Mat</option><option value="o">Papye òdinè</option></select></label>
+<label>Gwosè papye<select id="paper"><option value="152.4,101.6">6 × 4 pous (10 × 15 cm)</option><option value="177.8,127">7 × 5 pous (13 × 18 cm)</option><option value="148,105">A6 (10,5 × 14,8 cm)</option><option value="297,210">A4 (21 × 29,7 cm)</option><option value="279.4,215.9">Letter (8,5 × 11 pous)</option></select></label>
+<label>Oryantasyon<select id="orient"><option value="l">Peyizaj (lajè)</option><option value="p">Pòtrè (wo)</option></select></label>
+<label>Gwosè foto yo sou papye a<select id="pscale"><option value="1">Gwosè reyèl (100%)</option><option value="1.1">110%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="fit">Elaji pou ranpli papye a</option></select></label>
+<label>Kalite enpresyon<select id="dpi"><option value="300">Nòmal (300 dpi)</option><option value="600" selected>Wo (600 dpi)</option></select></label>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cut" checked> Liy pou koupe</label>
+<small>Briyan (Glossy) se baz la: koulè yo pa chanje epi kalite a mete sou Wo (600 dpi). Pou Mat ak papye òdinè, planch lan resevwa yon ti konpansasyon limyè, kontras ak koulè paske papye sa yo fè koulè yo parèt pi pal. Foto ou telechaje a pa chanje. Si ou elaji foto yo, yo pa gen gwosè ofisyèl la ankò. Nan fenèt enprime a, chwazi tou menm tip papye a nan enprimant lan (egzanp "Photo Paper Glossy" nan Properties / Préférences), epi mete skala a sou 100%.</small></details>
+<div class="no-print" style="display:grid;gap:8px">
+<button id="dl46" class="primary big">⬇️ Telechaje planch 4 × 6 (JPG)</button>
+<button id="sheetDl" class="primary big">📲 Voye planch la (chwazi aplikasyon)</button>
+<button id="print" class="primary big" disabled>🖨️ Enprime planch la</button>
+</div>
+<details class="no-print opt" style="margin-top:8px"><summary><strong>Enprime ak WiFi (Epson L3250)</strong></summary>
+<ol>
+<li>Konekte enprimant lan sou WiFi a ak app <b>Epson Smart Panel</b> (gratis, iOS ak Android). Si pa gen routè, itilize WiFi Direct.</li>
+<li>Telefòn nan oswa òdinatè a dwe sou menm WiFi a ak enprimant lan.</li>
+<li><b>Telefòn:</b> klike "Voye planch la (chwazi aplikasyon)", chwazi Epson Smart Panel nan lis la (oswa sove foto a epi louvri l nan app la), epi chwazi enprime foto.</li>
+<li><b>Òdinatè:</b> klike "Enprime planch la", chwazi enprimant Epson L3250 nan lis la.</li>
+<li>Paramèt yo: papye <b>4 × 6 pous (10 × 15 cm)</b>, tip papye <b>Glossy / Photo Paper</b>, <b>san mawòj (borderless)</b>, kalite wo, skala 100%.</li>
+</ol></details>
+</section>
+</div>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const mk=img=>({img:img||null,sdl:0,sdr:0,nly:0,nry:0,nax:0,nsh:0,fl:0,zoom:1,rot:0,ox:0,oy:0,suit:'clear',br:100,co:100,sa:100,sm:0,sh:0,fl:0,tnR:0,tnY:0,tnG:0,tnC:0,tnB:0,tnM:0,cloth:null,clothRaw:null,ck:false,cs:1,cx:0,cy:0,spots:[],rr:3,cerase:[],ctol:25,hide:false,hoff:.02,brush:[],nk:0,nw:.22,nd:.08,nx:0,cr:0,cf:false,nl:0,nq:0,gl:0,gr:0,nfix:true,ntol:90,cc:false,cb:false,ccol:'',ny:0,wl:.12,wr:.12,hl:.11,hr:.11,tl:.015,tr:.015,crot:0,il:.6,ir:.6,lb:0,rb:0,sxl:0,syl:0,sal:0,sxr:0,syr:0,sar:0,ncx:0,ncy:0,sdl:0,sdr:0});
+var shareFile=null,SHARE_LBL='📲 Voye planch la (chwazi aplikasyon)';
+const state={p:[mk(),mk()],cur:0,size:[40,50],bg:'#ffffff',pend:'#ffffff'};
+const canvas=$('#preview');
+const P=()=>state.p[state.cur];
+const anyImg=()=>state.p.some(p=>p.img);
+let tmr;const rs=()=>{clearTimeout(tmr);tmr=setTimeout(renderSheet,120)};
+
+function sync(){const p=P(),r=v=>Math.round(v*100);
+$('#zoom').value=r(p.zoom);$('#zoomVal').value=r(p.zoom)+'%';
+$('#rotate').value=p.rot;$('#rotateVal').value=p.rot+'°';
+$('#posx').value=r(p.ox);$('#posxVal').value=r(p.ox);
+$('#posy').value=r(p.oy);$('#posyVal').value=r(p.oy);
+$$('[data-suit]').forEach(b=>b.classList.toggle('active',b.dataset.suit===p.suit&&!p.cloth));
+[['br',p.br],['co',p.co],['sa',p.sa],['sm',p.sm],['sh',p.sh],['fl',p.fl||0],['rr',p.rr]].forEach(a=>{$('#'+a[0]).value=a[1];$('#'+a[0]+'Val').value=a[1]+'%'});['tnR','tnY','tnG','tnC','tnB','tnM'].forEach(k=>{$('#'+k).value=p[k]||0;$('#'+k+'Val').value=(p[k]||0)});
+$('#cls').value=r(p.cs);$('#clsVal').value=r(p.cs)+'%';$('#clx').value=r(p.cx);$('#clxVal').value=r(p.cx);$('#cly').value=r(p.cy);$('#clyVal').value=r(p.cy);
+$('#chide').checked=p.hide;$('#crVal').textContent=(p.cr||0)+'°';$('#hof').value=r(p.hoff);$('#hofVal').value=r(p.hoff);
+$('#clothKey').textContent=p.ck?'Remèt fon an':'Retire fon blan vètman an';$('#ctol').value=p.ctol;$('#ctolVal').value=p.ctol;
+$('#collarBtn').classList.toggle('active',!!p.cc);$('#collarBtn').textContent=p.cc?'👔 Ouvri kòlèt la':'👔 Fèmen kòlèt chemiz la';$('#collarOpts').style.display=p.cc?'flex':'none';$('#ccb').checked=p.cb;
+$('#empty').classList.toggle('hidden',!!p.img);$('#ntl').value=p.ntol||90;$('#ntlVal').value=p.ntol||90;$('#nsh').value=p.nsh||0;$('#nshVal').value=p.nsh||0;$('#neckShape').textContent=p.nk===1?'◡ Fòm kou a : won (klike pou V)':'V Fòm kou a : V (klike pou won)'}
+function setCur(i){state.cur=i;$$('[data-person]').forEach(b=>b.classList.toggle('active',+b.dataset.person===i));sync();draw()}
+$$('[data-person]').forEach(b=>b.onclick=()=>setCur(+b.dataset.person));
+
+function loadFile(file,i){if(!file)return;const im=new Image();im.onload=()=>{state.p[i]=mk(im);if(i===1){$('#people').value='2';$('#copies').value='4'}setCur(i);renderSheet();$('#download').disabled=false;$('#print').disabled=false};im.src=URL.createObjectURL(file)}
+$('#upload').onchange=e=>{loadFile(e.target.files[0],state.cur);e.target.value=''};
+$('#upload2').onchange=e=>{loadFile(e.target.files[0],1);e.target.value=''};
+
+function markPreset(b){$$('.presetrow button').forEach(x=>x.classList.toggle('primary',x===b))}
+function setSize(w,h){state.size=[w,h];draw();renderSheet()}
+$$('[data-size]').forEach(b=>b.onclick=()=>{const[w,h]=b.dataset.size.split(',').map(Number);$('#wmm').value=w;$('#hmm').value=h;markPreset(b);if(w===50&&h===50&&$('#copies').value==='6'&&$('#people').value==='1'&&$('#paper').value==='152.4,101.6')$('#orient').value='p';setSize(w,h)});
+$('#customBtn').onclick=function(){markPreset(this);$('#wmm').focus();setSize(Math.max(10,+$('#wmm').value||40),Math.max(10,+$('#hmm').value||50))};
+$('#wmm').oninput=$('#hmm').oninput=()=>{markPreset($('#customBtn'));setSize(Math.max(10,+$('#wmm').value||40),Math.max(10,+$('#hmm').value||50))};
+
+const sl=(id,key,f,fmt)=>{$('#'+id).oninput=e=>{const v=+e.target.value;P()[key]=f(v);$('#'+id+'Val').value=fmt(v);draw();rs()}};
+sl('zoom','zoom',v=>v/100,v=>v+'%');sl('rotate','rot',v=>v,v=>v+'°');sl('posx','ox',v=>v/100,v=>v);sl('posy','oy',v=>v/100,v=>v);
+sl('br','br',v=>v,v=>v+'%');sl('co','co',v=>v,v=>v+'%');sl('sa','sa',v=>v,v=>v+'%');sl('sm','sm',v=>v,v=>v+'%');sl('sh','sh',v=>v,v=>v+'%');sl('fl','fl',v=>v,v=>v+'%');['tnR','tnY','tnG','tnC','tnB','tnM'].forEach(k=>sl(k,k,v=>v,v=>v));
+sl('hof','hoff',v=>v/100,v=>v);sl('cls','cs',v=>v/100,v=>v+'%');sl('rr','rr',v=>v,v=>v+'%');sl('clx','cx',v=>v/100,v=>v);sl('cly','cy',v=>v/100,v=>v);
+
+let brushMode=false,brushStroke=null,skinPick=false;
+const bpt=e=>{const r=canvas.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+function skinDown(e){const p=P(),q=bpt(e),t=document.createElement('canvas');t.width=canvas.width;t.height=canvas.height;drawBase(t,p,state.bg);const px=Math.round(q[0]*t.width),py=Math.round(q[1]*t.height),d=t.getContext('2d').getImageData(Math.max(0,px-2),Math.max(0,py-2),5,5).data;let r=0,g=0,b=0,n=0;for(let k=0;k<d.length;k+=4){r+=d[k];g+=d[k+1];b+=d[k+2];n++}
+p.skin=[r/n,g/n,b/n];skinPick=false;$('#skinPick').textContent='🎯 Po chwazi ✔ (chanje l)';draw()}
+function brushDown(e){const p=P();if(!p.img&&!p.cloth)return;p.brush=p.brush||[];const q=bpt(e),t=document.createElement('canvas');t.width=canvas.width;t.height=canvas.height;drawBase(t,p,state.bg);const px=Math.round(q[0]*t.width),py=Math.round(q[1]*t.height),d=t.getContext('2d').getImageData(Math.max(0,px-2),Math.max(0,py-2),5,5).data;let rr=0,gg=0,bb=0,nn=0;for(let k=0;k<d.length;k+=4){rr+=d[k];gg+=d[k+1];bb+=d[k+2];nn++}
+brushStroke={r:(+$('#brs').value)/100,pts:[q],ref:[rr/nn,gg/nn,bb/nn],tol:+$('#btl').value};p.brush.push(brushStroke);canvas.setPointerCapture(e.pointerId);draw()}
+function brushMove(e){const q=bpt(e),l=brushStroke.pts[brushStroke.pts.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])<.002)return;brushStroke.pts.push(q);draw()}
+$('#brs').oninput=e=>{$('#brsVal').value=e.target.value};$('#btl').oninput=e=>{$('#btlVal').value=e.target.value};
+$('#brushOn').onclick=()=>{brushMode=!brushMode;$('#brushOn').textContent=brushMode?'🖌️ Pinceau: AKTIF':'🖌️ Pinceau: ETENN';$('#brushOn').classList.toggle('primary',brushMode);canvas.style.cursor=brushMode?'crosshair':'grab';draw()};
+$('#skinPick').onclick=()=>{skinPick=true;brushMode=false;$('#brushOn').textContent='🖌️ Pinceau: ETENN';$('#brushOn').classList.remove('primary');$('#skinPick').textContent='👆 Klike sou po moun nan...'};
+$('#brushUndo').onclick=()=>{const p=P();if(p.brush)p.brush.pop();draw();renderSheet()};
+$('#brushClear').onclick=()=>{P().brush=[];draw();renderSheet()};
+function clothHandles(){const p=P(),x=canvas.getContext('2d'),w=canvas.width,h=canvas.height,im=p.cloth,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,dh=ih*w*p.cs/iw*(p.vs||1),y=Math.min(h*.95,Math.max(h*.25,h-dh+p.cy*h+dh/2)),top=h-dh+p.cy*h+clothTop(im)*dh,yu=Math.min(h*.9,Math.max(h*.08,top+dh*.18)),[l,r]=edgeLR(p);
+x.save();x.font='bold 18px sans-serif';x.textAlign='center';x.textBaseline='middle';const [na,nb]=neckLR(p),ty=Math.min(h*.96,Math.max(h*.04,top));[[l*w,r*w,y,'◀','▶'],[l*w,r*w,yu,'◀','▶']].forEach(a=>{const yy=a[2];[[a[0],a[3]],[a[1],a[4]]].forEach(q=>{x.fillStyle='rgba(8,101,223,.9)';x.fillRect(q[0]-13,yy-22,26,44);x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(q[0]-13,yy-22,26,44);x.fillStyle='#fff';x.fillText(q[1],q[0],yy)})});x.restore();drawShoulders(x);drawNeckGuide(x)}
+function shoulderList(p){const w=canvas.width,h=canvas.height,im=p.cloth,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,dh=ih*w*p.cs/iw*(p.vs||1),top=h-dh+p.cy*h+clothTop(im)*dh,[l,r]=edgeLR(p),c=(.5+p.cx)*w,y=Math.min(h-40,Math.max(40,top+dh*.11)),g=15,out=[];
+[['L',c-.62*(c-l*w)],['R',c+.62*(r*w-c)]].forEach(a=>{out.push(['sn_'+a[0]+'u',a[1],y-g,'▲'],['sn_'+a[0]+'d',a[1],y+g,'▼'])});return out}
+function drawShoulders(x){const p=P();if(!p.cloth)return;x.save();x.font='bold 15px sans-serif';x.textAlign='center';x.textBaseline='middle';shoulderList(p).forEach(a=>{x.fillStyle='rgba(8,101,223,.92)';x.fillRect(a[1]-12,a[2]-12,24,24);x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(a[1]-12,a[2]-12,24,24);x.fillStyle='#fff';x.fillText(a[3],a[1],a[2]+1)});x.restore()}
+function shoulderHit(e){const p=P();if(!p.cloth)return null;const r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)*canvas.width/r.width,py=(e.clientY-r.top)*canvas.height/r.height;let best=null,bd=1e9;shoulderList(p).forEach(a=>{const d=Math.max(Math.abs(a[1]-px),Math.abs(a[2]-py));if(d<=14&&d<bd){bd=d;best=a[0]}});return best}
+function neckGeom(p){const w=canvas.width,h=canvas.height,im=p.cloth,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,dh=ih*w*p.cs/iw*(p.vs||1),dy=h-dh+p.cy*h,t=dy+clothTop(im)*dh-2,cx=w/2+(p.cx+p.nx)*w,hw=p.nw*w/2,L=cx-hw+(p.nl||0)*w,R=Math.max(L+4,cx+hw-(p.nq||0)*w),yl=(p.nly||0)*h,yr=(p.nry||0)*h,d=p.nd*h;return{w,h,im,dh,dy,t,L,R,yl,yr,ax:(L+R)/2+(p.nax||0)*w,ay:t+d+(yl+yr)/2}}
+function neckDots(p){const N=neckGeom(p),o=[['dtL',N.L,N.t+N.yl],['dtR',N.R,N.t+N.yr]];if(p.nk!==1)o.push(['dAp',N.ax,N.ay]);return o}
+function drawNeckGuide(x){const p=P();if(!p.cloth)return;const N=neckGeom(p);x.save();
+if(!p.nk){x.beginPath();neckPath(x,Object.assign({},p,{nk:2}),N.w,N.h,N.dy,N.dh,N.im,1);x.lineJoin='round';x.lineWidth=4;x.strokeStyle='rgba(8,101,223,.65)';x.stroke();x.setLineDash([6,5]);x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.95)';x.stroke();x.setLineDash([])}
+neckDots(p).forEach(a=>{const ap=a[0]=='dAp';if(!p.nk&&ap)a[2]=N.t+p.nd*N.h;x.beginPath();x.arc(a[1],a[2],ap?6:8,0,Math.PI*2);x.fillStyle=ap?'#fff':'rgba(8,101,223,.95)';x.fill();x.lineWidth=2.5;x.strokeStyle=ap?'rgba(8,101,223,.95)':'#fff';x.stroke()});x.restore()}
+function neckDotHit(e){const p=P();if(!p.cloth)return null;const r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)*canvas.width/r.width,py=(e.clientY-r.top)*canvas.height/r.height;let best=null,bd=20;neckDots(p).forEach(a=>{const d=Math.hypot(a[1]-px,a[2]-py);if(d<=bd){bd=d;best=a[0]}});return best}
+function neckDrag(m,dx,dy){const p=P(),cl=(v,a,b)=>Math.max(a,Math.min(b,v));if(!p.nk)p.nk=2;
+if(m=='dtL'){p.nl=cl((p.nl||0)+dx,-.1,p.nw);p.nly=cl((p.nly||0)+dy,-.03,.2)}else if(m=='dtR'){p.nq=cl((p.nq||0)-dx,-.1,p.nw);p.nry=cl((p.nry||0)+dy,-.03,.2)}else{p.nax=cl((p.nax||0)+dx,-.15,.15);p.nd=cl(p.nd+dy,.02,.25)}}
+function shNudge(m){const p=P(),S=m[3],dir=m[4],cl=(v,a,b)=>Math.max(a,Math.min(b,v)),L=S=='L',kw=L==!p.cf?'gl':'gr',kd=L?'sdl':'sdr',st=.003;
+if(dir=='l')p[kw]=cl((p[kw]||0)+(L?st:-st),-.3,.6);else if(dir=='r')p[kw]=cl((p[kw]||0)+(L?-st:st),-.3,.6);else if(dir=='u')p[kd]=cl((p[kd]||0)-st,-.3,.3);else p[kd]=cl((p[kd]||0)+st,-.3,.3);sync();draw()}
+let cd=null;const pts=new Map(),clothOn=()=>!$('#clothes').classList.contains('hidden')&&P().cloth&&!clothMode&&!redMode&&!brushMode&&!skinPick;
+const topY=p=>{const im=p.cloth,w=canvas.width,h=canvas.height,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,d=ih/iw*p.cs*(w/h)*(p.vs||1);return{y:1-d+p.cy+clothTop(im)*d,d}},
+neckLR=p=>{const c=.5+p.cx+p.nx,hw=p.nw/2,a=c-hw+(p.nl||0);return[a,Math.max(a+.004,c+hw-(p.nq||0))]},
+edgeLR=p=>[Math.max(.03,.5+p.cx-p.cs/2-(p.gl||0)),Math.min(.97,.5+p.cx+p.cs/2+(p.gr||0))],
+edgeZone=e=>{const ch=collarHit(e)||neckDotHit(e)||shoulderHit(e);if(ch)return ch;const p=P(),r=canvas.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height,[L,R]=edgeLR(p);const t=topY(p),[a,b]=neckLR(p);if(Math.abs(fx-L)<.06)return'gl';if(Math.abs(fx-R)<.06)return'gr';return'move'},
+cur=m=>/^sn_[LR][lrud]$/.test(m)?'pointer':m=='clh'||m=='crh'||m=='cli'||m=='cri'?'ew-resize':m=='clS'||m=='crS'?'move':m=='clR'||m=='crR'?'alias':m=='cmove'||m=='clp'||m=='crp'?'move':/p[vh]_/.test(m)?(m[3]=='v'?'ns-resize':'ew-resize'):m=='clo'||m=='cro'?'ew-resize':m=='clt'||m=='crt'||m=='cli'||m=='cri'?'ew-resize':m=='crot'?'alias':m=='nl'?'nwse-resize':m=='nr'?'nesw-resize':m=='tl'?'nw-resize':m=='tr'?'ne-resize':m=='gt'?'n-resize':m=='gl'?'w-resize':m=='gr'?'e-resize':'move';
+const clothDown=e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);cd={x:e.clientX,y:e.clientY,mode:edgeZone(e),d:0};canvas.style.cursor=cur(cd.mode);canvas.setPointerCapture(e.pointerId);if(/^sn_[LR][lrud]$/.test(cd.mode)){const m=cd.mode;shNudge(m);clearInterval(window.shT);window.shT=setInterval(()=>shNudge(m),70)}};
+const clothMove=e=>{const p=P();if(cd&&/^sn_[LR][lrud]$/.test(cd.mode))return;if(!cd){canvas.style.cursor=cur(edgeZone(e));return}
+pts.set(e.pointerId,[e.clientX,e.clientY]);const r=canvas.getBoundingClientRect(),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+if(pts.size==2){const a=[...pts.values()],dn=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(cd.d)p.cs=cl(p.cs*dn/cd.d,.3,3);cd.d=dn}
+else{const dx=(e.clientX-cd.x)/r.width,dy=(e.clientY-cd.y)/r.height;cd.x=e.clientX;cd.y=e.clientY;
+const cl2=(v,a,b)=>Math.max(a,Math.min(b,v));if(cd.mode=='dtL'||cd.mode=='dtR'||cd.mode=='dAp'){neckDrag(cd.mode,dx,dy)}else if(cd.mode=='clh'){p.tl=cl2(p.tl-dx,-.12,.4)}else if(cd.mode=='crh'){p.tr=cl2(p.tr+dx,-.12,.4)}else if(cd.mode=='cmove'){p.nx+=dx;p.ny+=dy}else if(cd.mode=='clt'){p.wl=cl2(p.wl-dx,.03,.45)}else if(cd.mode=='crt'){p.wr=cl2(p.wr+dx,.03,.45)}else if(cd.mode=='cli'){p.il=cl2(p.il-dx/Math.max(.03,p.wl),.05,.95)}else if(cd.mode=='cri'){p.ir=cl2(p.ir+dx/Math.max(.03,p.wr),.05,.95)}else if(/^c[lr]p[vh]_/.test(cd.mode)){const k=cd.mode[1],v=cd.mode[3]=='v';if(k=='l'){if(v)p.hl=cl2(p.hl+dy,.03,.6);else p.tl=cl2(p.tl-dx,-.12,.4)}else{if(v)p.hr=cl2(p.hr+dy,.03,.6);else p.tr=cl2(p.tr+dx,-.12,.4)}}else if(cd.mode=='clo'){p.lb=cl2((p.lb||0)-dx/Math.max(.03,p.wl),-.5,.6)}else if(cd.mode=='cro'){p.rb=cl2((p.rb||0)+dx/Math.max(.03,p.wr),-.5,.6)}else if(cd.mode=='clp'){p.tl=cl2(p.tl-dx,-.12,.4);p.hl=cl2(p.hl+dy,.03,.6)}else if(cd.mode=='crp'){p.tr=cl2(p.tr+dx,-.12,.4);p.hr=cl2(p.hr+dy,.03,.6)}else if(cd.mode=='clS'){p.sxl=(p.sxl||0)+dx;p.syl=(p.syl||0)+dy}else if(cd.mode=='crS'){p.sxr=(p.sxr||0)+dx;p.syr=(p.syr||0)+dy}else if(cd.mode=='clR'||cd.mode=='crR'){const L=cd.mode=='clR',w0=canvas.width,h0=canvas.height,rr=canvas.getBoundingClientRect(),px=(e.clientX-rr.left)*w0/rr.width,py=(e.clientY-rr.top)*h0/rr.height,an=collarHandlesList(p).find(q=>q[0]==(L?'pivotl':'pivotr'))[1],ag=Math.atan2(py-an[1],px-an[0]);if(cd.pa==null)cd.pa=ag;const dd=(ag-cd.pa)*180/Math.PI;cd.pa=ag;const key=L?'sal':'sar';p[key]=cl2((p[key]||0)+dd,-80,80)}else if(cd.mode=='move'){p.cx+=dx;p.cy+=dy}else if(cd.mode=='nl'||cd.mode=='nr'){if(!p.nk)p.nk=1;const Lf=cd.mode=='nl',key=Lf?'nl':'nq';p[key]=cl((p[key]||0)+(Lf?dx:-dx),-.1,p.nw);p.nd=cl(p.nd+dy,.02,.25)}else if(cd.mode=='tl'||cd.mode=='tr'){const t=topY(p),nd=Math.max(.05,t.d-dy),k=(cd.mode=='tl')==!p.cf?'gl':'gr';p.vs=Math.max(.4,Math.min(3,(p.vs||1)*nd/t.d));p[k]=cl((p[k]||0)+(cd.mode=='tl'?-dx:dx),-.3,.6)}else if(cd.mode=='gt'){const t=topY(p),nd=Math.max(.05,t.d-dy);p.vs=Math.max(.4,Math.min(3,(p.vs||1)*nd/t.d))}else if(cd.mode=='gl'){const k=p.cf?'gr':'gl';p[k]=cl((p[k]||0)-dx,-.3,.6)}else{const k=p.cf?'gl':'gr';p[k]=cl((p[k]||0)+dx,-.3,.6)}}
+sync();draw();rs()};
+canvas.addEventListener('wheel',e=>{if(!clothOn())return;e.preventDefault();const p=P();p.cs=Math.max(.3,Math.min(3,p.cs*(e.deltaY<0?1.03:.97)));sync();draw();rs()},{passive:false});
+let dg=null;canvas.style.touchAction='none';canvas.style.cursor='grab';
+canvas.onpointerdown=e=>{if(!P().img)return;if(redMode){addSpot(e);return}if(skinPick){skinDown(e);return}if(brushMode){brushDown(e);return}if(clothMode){addErase(e);return}if(clothOn()){clothDown(e);return}dg=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(brushStroke){brushMove(e);return}if(brushMode){canvas.style.cursor='crosshair';return}if(clothOn()||cd){clothMove(e);return}canvas.style.cursor='grab';if(!dg)return;const p=P(),w=canvas.getBoundingClientRect().width,c=v=>Math.max(-.5,Math.min(.5,v));
+p.ox=c(p.ox+(e.clientX-dg[0])/w);p.oy=c(p.oy+(e.clientY-dg[1])/w);dg=[e.clientX,e.clientY];sync();draw();rs()};
+canvas.onpointerup=canvas.onpointercancel=e=>{dg=null;if(window.shT){clearInterval(window.shT);window.shT=0;renderSheet()}if(brushStroke){brushStroke=null;rs()}if(cd){pts.delete(e.pointerId);if(!pts.size)cd=null;else cd.d=0}};
+
+$$('[data-tab]').forEach(b=>b.onclick=()=>{$$('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['placement','retouch','clothes'].forEach(t=>$('#'+t).classList.toggle('hidden',t!==b.dataset.tab));draw();if(matchMedia('(max-width:650px)').matches){const el=$('#'+b.dataset.tab),r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.5)setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),40)}});
+$$('[data-goto-photo]').forEach(b=>b.onclick=()=>document.querySelector('.previewwrap').scrollIntoView({behavior:'smooth',block:'center'}));
+$$('.swatch').forEach(b=>b.onclick=()=>{$$('.swatch').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');state.pend=b.dataset.color});
+$('#applyBg').onclick=()=>{state.bg=state.pend;draw();renderSheet()};
+$$('[data-suit]').forEach(b=>b.onclick=()=>{P().suit=b.dataset.suit;P().cloth=null;P().clothRaw=null;P().ck=false;sync();draw();renderSheet()});
+
+function drawBase(c,p,bg){const x=c.getContext('2d'),w=c.width,h=c.height;x.fillStyle=bg;x.fillRect(0,0,w,h);if(!p.img)return;
+const im=p.img,scale=Math.max(w/im.width,h/im.height)*p.zoom,iw=im.width*scale,ih=im.height*scale;
+const rt=p.br!==100||p.co!==100||p.sa!==100||p.sm>0||p.sh>0||p.fl>0||p.pgb>1||p.pgc>1||p.pgs>1||p.tnR||p.tnY||p.tnG||p.tnC||p.tnB||p.tnM||(p.spots&&p.spots.length>0),tc=rt?document.createElement('canvas'):null;if(tc){tc.width=w;tc.height=h}
+const tx=tc?tc.getContext('2d'):x;tx.save();tx.translate(w/2+p.ox*w,h/2+p.oy*w);tx.rotate(p.rot*Math.PI/180);tx.drawImage(im,-iw/2,-ih/2,iw,ih);tx.restore();
+if(tc){if(p.spots&&p.spots.length)redeye(tc,p);retouch(tc,p);x.drawImage(tc,0,0)}
+if(!p.cloth&&p.suit!=='clear'){const y=h*.70,k=w*.033;x.fillStyle=p.suit==='blue'?'#122f63':'#111318';x.beginPath();x.moveTo(w*.12,h);x.lineTo(w*.18,y);x.lineTo(w*.39,y*.98);x.lineTo(w*.5,y+k);x.lineTo(w*.61,y*.98);x.lineTo(w*.82,y);x.lineTo(w*.9,h);x.closePath();x.fill();
+x.fillStyle='#fff';x.beginPath();x.moveTo(w*.39,y*.98);x.lineTo(w*.5,y+k);x.lineTo(w*.61,y*.98);x.lineTo(w*.55,h);x.lineTo(w*.45,h);x.closePath();x.fill();
+x.fillStyle='#d7192d';x.beginPath();x.moveTo(w*.48,y+k);x.lineTo(w*.52,y+k);x.lineTo(w*.54,h*.98);x.lineTo(w*.5,h);x.lineTo(w*.46,h*.98);x.closePath();x.fill()}}
+function hexA(hx,a){const n=parseInt(hx.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'}
+function clothTop(im){if(im._top!==undefined)return im._top;const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,w=Math.max(1,Math.min(160,iw)),h=Math.max(1,Math.round(ih*w/iw)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);const a=x.getImageData(0,0,w,h).data;let t=0;
+for(let j=0;j<h;j++){let n=0;for(let i=0;i<w;i++)if(a[(j*w+i)*4+3]>128)n++;if(n>=Math.max(2,w*.02)){t=j/h;break}}
+im._top=t;return t}
+function dc(c,im,p,w,dw,dh,dy){c.save();c.translate(w/2+p.cx*w,dy+dh/2);c.rotate((p.cr||0)*Math.PI/180);if(p.cf)c.scale(-1,1);
+const a=p.cf?(p.gr||0):(p.gl||0),b=p.cf?(p.gl||0):(p.gr||0);
+if(a||b||p.ncx||p.ncy||p.sdl||p.sdr){const dL=Math.max(-.3,Math.min(.3,(p.cf?p.sdr:p.sdl)||0)),dR=Math.max(-.3,Math.min(.3,(p.cf?p.sdl:p.sdr)||0));const sw=im.naturalWidth||im.width,sh=im.naturalHeight||im.height,ct=clothTop(im),bf=ct+(1-ct)*.3,sm=v=>{v=Math.max(0,Math.min(1,v/.6));return v*v*(3-2*v)},
+strip=(sx,ssw,dx,dwid,d,seamRight)=>{if(!d){c.drawImage(im,sx,0,ssw,sh,dx,-dh/2,dwid,dh);return}
+c.drawImage(im,sx,sh*bf,ssw,sh*(1-bf),dx,-dh/2+bf*dh,dwid,dh*(1-bf));const n=Math.max(2,Math.min(64,Math.round(dwid/2)));
+for(let i=0;i<n;i++){const f0=i/n,fm=(i+.5)/n,s=seamRight?1-fm:fm,di=Math.min(bf*.85,d*sm(s)),ty=-dh/2+di*dh,hh=bf*dh-di*dh;if(hh<=0)continue;c.drawImage(im,sx+f0*ssw,0,ssw/n,sh*bf,dx+f0*dwid,ty,dwid/n+(i<n-1?1:0),hh)}},
+q=.17,s0=sw*(.5-q),s1=sw*q*2,cw=dw*q*2,lw=Math.max(4,dw*(.5-q)+a*w),rw=Math.max(4,dw*(.5-q)+b*w);
+strip(0,s0,-cw/2-lw,lw,dL,true);c.drawImage(im,s0,0,s1,sh,-cw/2+(p.ncx||0)*w*(p.cf?-1:1),-dh/2+(p.ncy||0)*dh,cw,dh);strip(sw*(.5+q),s0,cw/2,rw,dR,false)}
+else c.drawImage(im,-dw/2,-dh/2,dw,dh);c.restore()}
+function neckFix(x,tx,p,w,h,dy,dh,im,t0){const cx=w/2+(p.cx+p.nx)*w,t=dy+clothTop(im)*dh-2,hw=p.nw*w/2,d=p.nd*h,bx=Math.max(0,Math.floor(cx-hw-2)),by=Math.max(0,Math.floor(t-4)),ex=Math.min(w,Math.ceil(cx+hw+2)),ey=Math.min(h,Math.ceil(t+d*1.1+4+Math.max(0,p.nly||0,p.nry||0)*h)),bw=ex-bx,bh=ey-by;if(bw<4||bh<4)return;
+const m=document.createElement('canvas');m.width=bw;m.height=bh;const mc=m.getContext('2d');mc.translate(-bx,-by);mc.beginPath();neckPath(mc,p,w,h,dy,dh,im);mc.fill();mc.setTransform(1,0,0,1,0,0);const c0=t0?t0.getContext('2d').getImageData(bx,by,bw,bh).data:null,ov=c0?new ImageData(bw,bh):null;
+const ma=mc.getImageData(0,0,bw,bh).data,id=x.getImageData(bx,by,bw,bh),a=id.data,rx=Math.round(cx-bx),ry=Math.round(Math.min(bh-1,Math.max(0,t+d*.12-by)));let r=0,g=0,b=0,n=0;
+for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const X=rx+i,Y=ry+j;if(X<0||Y<0||X>=bw||Y>=bh)continue;const k=(Y*bw+X)*4;r+=a[k];g+=a[k+1];b+=a[k+2];n++}
+if(!n)return;r/=n;g/=n;b/=n;
+const sp=tx.getImageData(Math.max(0,Math.min(w-1,Math.round(cx))),Math.max(0,Math.min(h-1,Math.round(t+d+10))),1,1).data,sc=sp[3]>200?[sp[0],sp[1],sp[2]]:[255,255,255],tol=p.ntol||90;
+for(let k=0;k<a.length;k+=4){if(ma[k+3]<128)continue;const dd=Math.hypot(a[k]-r,a[k+1]-g,a[k+2]-b),f=Math.max(0,Math.min(1,(dd-tol*.75)/(tol*.5)));if(f>0){a[k]+=(sc[0]-a[k])*f;a[k+1]+=(sc[1]-a[k+1])*f;a[k+2]+=(sc[2]-a[k+2])*f;if(ov&&c0[k+3]>0){ov.data[k]=c0[k];ov.data[k+1]=c0[k+1];ov.data[k+2]=c0[k+2];ov.data[k+3]=Math.round(f*c0[k+3])}}}
+x.putImageData(id,bx,by);if(ov){const oc=document.createElement('canvas');oc.width=bw;oc.height=bh;oc.getContext('2d').putImageData(ov,0,0);return{c:oc,x:bx,y:by}}}
+function paintBrush(c,p,bg){if(!p.brush||!p.brush.length)return;const x=c.getContext('2d'),w=c.width,h=c.height,n=parseInt(bg.slice(1),16),B=[n>>16&255,n>>8&255,n&255];
+p.brush.forEach(st=>{if(!st.ref)return;const lw=st.r*w,pad=Math.ceil(lw)+3;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;st.pts.forEach(q=>{x0=Math.min(x0,q[0]*w);x1=Math.max(x1,q[0]*w);y0=Math.min(y0,q[1]*h);y1=Math.max(y1,q[1]*h)});
+x0=Math.max(0,Math.floor(x0-pad));y0=Math.max(0,Math.floor(y0-pad));x1=Math.min(w,Math.ceil(x1+pad));y1=Math.min(h,Math.ceil(y1+pad));const bw=x1-x0,bh=y1-y0;if(bw<2||bh<2)return;
+const m=document.createElement('canvas');m.width=bw;m.height=bh;const mc=m.getContext('2d');mc.lineCap='round';mc.lineJoin='round';mc.strokeStyle='#000';mc.lineWidth=lw;mc.shadowColor='#000';mc.shadowBlur=lw*.25;mc.beginPath();st.pts.forEach((q,i)=>i?mc.lineTo(q[0]*w-x0,q[1]*h-y0):mc.moveTo(q[0]*w-x0,q[1]*h-y0));if(st.pts.length==1)mc.lineTo(st.pts[0][0]*w-x0+.1,st.pts[0][1]*h-y0);mc.stroke();
+const ma=mc.getImageData(0,0,bw,bh).data,id=x.getImageData(x0,y0,bw,bh),a=id.data,tol=st.tol||70,R=st.ref;
+for(let k=0;k<a.length;k+=4){const al=ma[k+3]/255;if(!al)continue;const dd=Math.hypot(a[k]-R[0],a[k+1]-R[1],a[k+2]-R[2]);if(p.skin&&Math.hypot(a[k]-p.skin[0],a[k+1]-p.skin[1],a[k+2]-p.skin[2])<dd)continue;const f=al*Math.max(0,Math.min(1,(tol-dd)/(tol*.3)));if(f>0){a[k]+=(B[0]-a[k])*f;a[k+1]+=(B[1]-a[k+1])*f;a[k+2]+=(B[2]-a[k+2])*f}}
+x.putImageData(id,x0,y0)})}
+function neckPath(x,p,w,h,dy,dh,im,o){const cx=w/2+(p.cx+p.nx)*w,t=dy+clothTop(im)*dh-2,hw=p.nw*w/2,d=p.nd*h,L=cx-hw+(p.nl||0)*w,R=Math.max(L+4,cx+hw-(p.nq||0)*w),yl=(p.nly||0)*h,yr=(p.nry||0)*h;x.moveTo(L,t+yl);
+if(p.nk===2){x.lineTo((L+R)/2+(p.nax||0)*w,t+d+(yl+yr)/2);x.lineTo(R,t+yr)}else x.bezierCurveTo(L,t+yl+d*1.3,R,t+yr+d*1.3,R,t+yr);
+if(!o){x.lineTo(R,t-4);x.lineTo(L,t-4);x.closePath()}}
+function drawTo(c,p,bg){drawBase(c,p,bg);paintBrush(c,p,bg);if(!p.cloth)return;const x=c.getContext('2d'),w=c.width,h=c.height,im=p.cloth,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,sc=w*p.cs/iw,dw=iw*sc,dh=ih*sc*(p.vs||1),dy=h-dh+p.cy*h,nk=p.nk>0;
+if(p.hide){const y=Math.max(0,Math.min(h,dy+clothTop(im)*dh+p.hoff*h)),fe=h*.015;if(y>0){const g=x.createLinearGradient(0,y-fe,0,y);g.addColorStop(0,hexA(bg,0));g.addColorStop(1,hexA(bg,1));x.fillStyle=g;x.fillRect(0,y-fe,w,fe);
+x.save();x.beginPath();x.rect(0,y,w,h-y);if(nk)neckPath(x,p,w,h,dy,dh,im);x.clip('evenodd');x.fillStyle=bg;x.fillRect(0,y,w,h-y);x.restore()}}
+if(nk){const t=document.createElement('canvas');t.width=w;t.height=h;const tx=t.getContext('2d');dc(tx,im,p,w,dw,dh,dy);const t0=document.createElement('canvas');t0.width=w;t0.height=h;t0.getContext('2d').drawImage(t,0,0);tx.globalCompositeOperation='destination-out';tx.save();tx.shadowColor='#000';tx.shadowBlur=Math.max(2,h*.005);tx.shadowOffsetX=-100000;tx.translate(100000,0);tx.beginPath();neckPath(tx,p,w,h,dy,dh,im);tx.fill();tx.restore();let ov=null;if(p.nfix!==false)ov=neckFix(x,tx,p,w,h,dy,dh,im,t0);x.drawImage(t,0,0);if(ov)x.drawImage(ov.c,ov.x,ov.y);
+if(p.nsh>0){const k=p.nsh/50;x.save();x.beginPath();neckPath(x,p,w,h,dy,dh,im);x.clip();x.beginPath();neckPath(x,p,w,h,dy,dh,im,1);x.strokeStyle='rgba(0,0,0,'+Math.min(1,.3*k)+')';x.lineWidth=h*.012;x.lineJoin='round';x.shadowColor='rgba(0,0,0,'+Math.min(1,.5*k)+')';x.shadowBlur=h*.025;x.stroke();x.restore()}}
+else dc(x,im,p,w,dw,dh,dy);if(p.cc)collarClose(x,p,w,h,dy,dh,im)}
+function collarGeom(p,w,h,dy,dh,im){const cx=w/2+(p.cx+p.nx)*w,ty=dy+clothTop(im)*dh+(p.ny||0)*h,a=(p.crot||0)*Math.PI/180,co=Math.cos(a),si=Math.sin(a);return{cx,ty,f:(lx,ly)=>[cx+lx*co-ly*si,ty+lx*si+ly*co]}}
+function sideF(p,w,h,G,sg){const W=(sg<0?p.wl:p.wr)*w,an=G.f(sg*W*.8,0),a=((sg<0?p.sal:p.sar)||0)*Math.PI/180,co=Math.cos(a),si=Math.sin(a),ox=((sg<0?p.sxl:p.sxr)||0)*w,oy=((sg<0?p.syl:p.syr)||0)*h;return(lx,ly)=>{const b=G.f(sg*lx,ly),dx=b[0]-an[0],dy=b[1]-an[1];return[an[0]+dx*co-dy*si+ox,an[1]+dx*si+dy*co+oy]}}
+function collarClose(x,p,w,h,dy,dh,im){const G=collarGeom(p,w,h,dy,dh,im),f=G.f;
+let col=p.ccol;if(!col){col='#f6f7fa';try{let bst=-1;[[0,.22],[-p.wl*.12,.3],[p.wr*.12,.3]].forEach(o=>{const q=f(o[0]*w,p.hl*h*o[1]*2),dd=x.getImageData(Math.max(0,Math.round(q[0])-2),Math.max(0,Math.round(q[1])),5,5).data;let r=0,g=0,b=0,n=0;for(let i=0;i<dd.length;i+=4)if(dd[i+3]>200){r+=dd[i];g+=dd[i+1];b+=dd[i+2];n++}if(n){r/=n;g/=n;b/=n;const l=r+g+b;if(l>bst){bst=l;col='rgb('+Math.round(r)+','+Math.round(g)+','+Math.round(b)+')'}}})}catch(e){}}
+x.save();x.lineJoin='round';x.fillStyle=col;x.strokeStyle='rgba(0,0,0,.28)';x.lineWidth=Math.max(1,h*.002);x.shadowColor='rgba(0,0,0,.22)';x.shadowBlur=h*.006;x.shadowOffsetY=h*.002;
+[[-1,p.wl,p.hl,p.tl,p.il,p.lb||0],[1,p.wr,p.hr,p.tr,p.ir,p.rb||0]].forEach(a=>{const sg=a[0],W=a[1]*w,H=a[2]*h,T=a[3]*w,IL=a[4],BL=a[5],P=sideF(p,w,h,G,sg);
+const A=P(W,0),B=P(W*IL,0),c1=P(T+(W*IL-T)*.55,H*.5),C=P(T,H),c2=P(W*(.75+BL*.6),H*.72),D=P(W*(.88+BL),H*.45),c3=P(W*(.97+BL*.5),H*.2);
+x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.quadraticCurveTo(c1[0],c1[1],C[0],C[1]);x.quadraticCurveTo(c2[0],c2[1],D[0],D[1]);x.quadraticCurveTo(c3[0],c3[1],A[0],A[1]);x.closePath();x.fill();x.shadowColor='transparent';x.stroke();x.shadowColor='rgba(0,0,0,.22)'});
+if(p.cb){const r=Math.max(3,w*.009),q=f(0,(p.hl+p.hr)/2*h*.5);x.shadowColor='transparent';x.beginPath();x.arc(q[0],q[1],r,0,7);x.fillStyle='#f7f7f2';x.fill();x.strokeStyle='rgba(0,0,0,.45)';x.stroke()}
+x.restore()}
+function collarHandlesList(p){const w=canvas.width,h=canvas.height,im=p.cloth,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,dh=ih*w*p.cs/iw*(p.vs||1),dy=h-dh+p.cy*h,f=collarGeom(p,w,h,dy,dh,im).f;
+const G=collarGeom(p,w,h,dy,dh,im),out=[];[[-1,'l'],[1,'r']].forEach(a=>{const sg=a[0],k=a[1],W=(sg<0?p.wl:p.wr)*w,H=(sg<0?p.hl:p.hr)*h,T=(sg<0?p.tl:p.tr)*w,B=(sg<0?p.lb:p.rb)||0,sf=sideF(p,w,h,G,sg);
+const tp=sf(T,H),nb=sf(W*(sg<0?p.il:p.ir),0);out.push(['c'+k+'h',[tp[0]+sg*20,tp[1]],'↔'],['c'+k+'i',nb,'↔'],['pivot'+k,G.f(sg*W*.8,0),'']);});return out}
+function collarHandles(){const p=P(),x=canvas.getContext('2d');x.save();x.font='bold 14px sans-serif';x.textAlign='center';x.textBaseline='middle';collarHandlesList(p).filter(a=>!/^pivot/.test(a[0])).forEach(a=>{x.beginPath();x.arc(a[1][0],a[1][1],/p[vh]_/.test(a[0])?10:/^c[lr][hi]$/.test(a[0])?17:13,0,7);x.fillStyle=/R$/.test(a[0])?'rgba(18,166,83,.95)':/S$/.test(a[0])?'rgba(240,138,0,.95)':'rgba(8,101,223,.92)';x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();x.fillStyle='#fff';if(/^c[lr][hi]$/.test(a[0]))x.font='bold 24px sans-serif';x.fillText(a[2],a[1][0],a[1][1]+1);x.font='bold 14px sans-serif'});x.restore()}
+function collarHit(e){const p=P();if(!p.cc||!p.cloth)return null;const r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)*canvas.width/r.width,py=(e.clientY-r.top)*canvas.height/r.height;let best=null,bd=1;collarHandlesList(p).filter(a=>!/^pivot/.test(a[0])).forEach(a=>{const rad=/p[vh]_/.test(a[0])?12:16,d=Math.hypot(a[1][0]-px,a[1][1]-py)/rad;if(d<bd){bd=d;best=a[0]}});return best}
+function retouch(c,p){const w=c.width,h=c.height,x=c.getContext('2d'),im=x.getImageData(0,0,w,h),d=im.data;let bl=null;
+let bf=null;if(p.fl>0){const f=document.createElement('canvas');f.width=Math.max(1,(w/3)|0);f.height=Math.max(1,(h/3)|0);const fx=f.getContext('2d');fx.imageSmoothingQuality='high';fx.drawImage(c,0,0,f.width,f.height);const fc=document.createElement('canvas');fc.width=w;fc.height=h;const fq=fc.getContext('2d');fq.imageSmoothingQuality='high';fq.drawImage(f,0,0,w,h);bf=fq.getImageData(0,0,w,h).data}
+if(p.sm>0||p.sh>0){const s=document.createElement('canvas');s.width=Math.max(1,(w/4)|0);s.height=Math.max(1,(h/4)|0);const sx=s.getContext('2d');sx.imageSmoothingQuality='high';sx.drawImage(c,0,0,s.width,s.height);
+const bc=document.createElement('canvas');bc.width=w;bc.height=h;const bx=bc.getContext('2d');bx.imageSmoothingQuality='high';bx.drawImage(s,0,0,w,h);bl=bx.getImageData(0,0,w,h).data}
+const br=p.br/100,co=p.co/100,sa=p.sa/100,sm=p.sm/100,sh=p.sh/100,fl=(p.fl||0)/100*4,pgb=p.pgb||1,pgc=p.pgc||1,pgs=p.pgs||1,tR=p.tnR||0,tY=p.tnY||0,tG=p.tnG||0,tC=p.tnC||0,tB=p.tnB||0,tM=p.tnM||0,cl=v=>v<0?0:v>255?255:v;
+for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;let r=d[i],g=d[i+1],b=d[i+2];
+const skin=r>g&&r>b&&r>45&&r-b>10,kw=(r>g&&r>b&&r>45)?Math.min(1,Math.max(0,(r-b-6)/14)):0;
+if(bf){const K=v=>v<-70?-70:v>70?70:v;r+=K(r-bf[i])*fl*kw;g+=K(g-bf[i+1])*fl*kw;b+=K(b-bf[i+2])*fl*kw}
+if(bl){const R=bl[i],G=bl[i+1],B=bl[i+2];
+if(sm>0&&skin){const df=Math.abs(r-R)+Math.abs(g-G)+Math.abs(b-B),wt=sm*Math.max(0,1-df/90);r+=(R-r)*wt;g+=(G-g)*wt;b+=(B-b)*wt}
+if(sh>0&&skin){r+=(r-R)*sh;g+=(g-G)*sh;b+=(b-B)*sh}}
+if(kw>0&&(tR||tY||tG||tC||tB||tM)){const q=kw*.8,R2=tR*q,Y2=tY*q,G2=tG*q,C2=tC*q,B2=tB*q,M2=tM*q;
+r+=R2-.35*(G2+B2)+.5*(Y2+M2)-C2;g+=G2-.35*(R2+B2)+.5*(Y2+C2)-M2;b+=B2-.35*(R2+G2)+.5*(C2+M2)-Y2}
+const gr=.299*r+.587*g+.114*b,sat=(1+(sa-1)*kw)*pgs;r=gr+(r-gr)*sat;g=gr+(g-gr)*sat;b=gr+(b-gr)*sat;
+const bk=(1+(br-1)*kw)*pgb,cc=(1+(co-1)*kw)*pgc;d[i]=cl(((r-128)*cc+128)*bk);d[i+1]=cl(((g-128)*cc+128)*bk);d[i+2]=cl(((b-128)*cc+128)*bk)}
+x.putImageData(im,0,0)}
+function keyImg(im,tol){const m=Math.min(1,1200/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)),c=document.createElement('canvas');c.width=Math.round((im.naturalWidth||im.width)*m);c.height=Math.round((im.naturalHeight||im.height)*m);
+const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);const id=x.getImageData(0,0,c.width,c.height),a=id.data,w=c.width,k=8;let r=0,g=0,b=0,q=0;
+[[0,0],[w-k,0]].forEach(o=>{for(let j=0;j<k;j++)for(let i=0;i<k;i++){const t=((o[1]+j)*w+o[0]+i)*4;r+=a[t];g+=a[t+1];b+=a[t+2];q++}});r/=q;g/=q;b/=q;
+for(let t=0;t<a.length;t+=4){const d=Math.sqrt((a[t]-r)**2+(a[t+1]-g)**2+(a[t+2]-b)**2);a[t+3]=d<tol?0:d<tol+30?(d-tol)/30*a[t+3]:a[t+3]}
+x.putImageData(id,0,0);return c}
+$('#clothUp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const im=new Image();im.onload=()=>{const p=P();p.clothRaw=im;p.cloth=im;p.ck=false;p.cerase=[];p.ctol=25;p.suit='clear';p.cs=1;p.cx=0;p.cy=0;sync();draw();renderSheet()};im.src=URL.createObjectURL(f)};
+$('#clothKey').onclick=()=>{const p=P();if(!p.clothRaw)return;p.ck=!p.ck;clothRebuild(p);sync();draw();renderSheet()};
+$('#chide').onchange=e=>{P().hide=e.target.checked;draw();renderSheet()};
+$('#clothDel').onclick=()=>{const p=P();p.cloth=p.clothRaw=null;p.ck=false;p.cerase=[];p.suit='clear';sync();draw();renderSheet()};
+$('#retReset').onclick=()=>{const p=P();p.br=p.co=p.sa=100;p.sm=p.sh=p.fl=0;p.tnR=p.tnY=p.tnG=p.tnC=p.tnB=p.tnM=0;sync();draw();renderSheet()};
+let redMode=false;
+function geo(p,w,h){const iw=p.img.naturalWidth||p.img.width,ih=p.img.naturalHeight||p.img.height;return{s:Math.max(w/iw,h/ih)*p.zoom,tx:w/2+p.ox*w,ty:h/2+p.oy*w}}
+function spotXY(p,m,sp){const a=p.rot*Math.PI/180,c=Math.cos(a),n=Math.sin(a);return{x:m.tx+(sp.u*c-sp.v*n)*m.s,y:m.ty+(sp.u*n+sp.v*c)*m.s,r:sp.r*m.s}}
+function addSpot(e){const p=P(),r=canvas.getBoundingClientRect(),w=canvas.width,h=canvas.height,cx=(e.clientX-r.left)/r.width*w,cy=(e.clientY-r.top)/r.height*h,m=geo(p,w,h),dx=cx-m.tx,dy=cy-m.ty,a=p.rot*Math.PI/180,c=Math.cos(a),n=Math.sin(a);
+p.spots.push({u:(dx*c+dy*n)/m.s,v:(-dx*n+dy*c)/m.s,r:p.rr/100*w/m.s});draw();rs()}
+function redeye(c,p){const w=c.width,h=c.height,x=c.getContext('2d'),m=geo(p,w,h);
+p.spots.forEach(sp=>{const q=spotXY(p,m,sp),R=Math.max(2,q.r),x0=Math.max(0,Math.floor(q.x-R)),y0=Math.max(0,Math.floor(q.y-R)),x1=Math.min(w,Math.ceil(q.x+R)),y1=Math.min(h,Math.ceil(q.y+R));if(x1<=x0||y1<=y0)return;
+const im=x.getImageData(x0,y0,x1-x0,y1-y0),d=im.data;
+for(let j=0;j<im.height;j++)for(let i=0;i<im.width;i++){const k=(j*im.width+i)*4;if(!d[k+3])continue;const dist=Math.hypot(x0+i-q.x,y0+j-q.y);if(dist>R)continue;
+const r=d[k],g=d[k+1],b=d[k+2],ratio=r/Math.max(g,b,1);if(r<70||ratio<1.5)continue;
+const wt=Math.min(1,(ratio-1.4)/.7)*(dist<R*.7?1:(R-dist)/(R*.3));
+d[k]=r+(Math.min(r,(g+b)/2*.85)-r)*wt;d[k+1]=g*(1-.1*wt);d[k+2]=b*(1-.1*wt)}
+x.putImageData(im,x0,y0)})}
+$('#reMode').onclick=function(){redMode=!redMode;if(redMode)setClothMode(false);this.classList.toggle('active',redMode);this.textContent=redMode?'✓ Fini (klike sou je yo)':'👁️ Korije je wouj (klike sou chak je)';canvas.style.cursor=redMode?'crosshair':'grab';draw()};
+let clothMode=false;
+function setClothMode(v){clothMode=v;$('#clothErase').classList.toggle('active',v);$('#clothErase').textContent=v?'✓ Fini (klike sou fon an)':'👆 Efase yon pati (klike sou li)';canvas.style.cursor=(v||redMode)?'crosshair':'grab'}
+function clothRebuild(p){if(!p.clothRaw){p.cloth=null;return}p.cloth=(!p.ck&&!p.cerase.length)?p.clothRaw:cutCloth(p.clothRaw,p)}
+function cutCloth(im,p){const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,m=Math.min(1,1200/Math.max(iw,ih)),w=Math.max(1,Math.round(iw*m)),h=Math.max(1,Math.round(ih*m)),c=document.createElement('canvas');c.width=w;c.height=h;
+const x=c.getContext('2d');x.drawImage(im,0,0,w,h);const id=x.getImageData(0,0,w,h),a=id.data,N=w*h,mask=new Uint8Array(N),q=new Int32Array(N),tol=p.ctol;
+const dist=(i,r,g,b)=>{const k=i*4,dr=a[k]-r,dg=a[k+1]-g,db=a[k+2]-b;return Math.sqrt(dr*dr+dg*dg+db*db)};
+function fill(seeds,r,g,b){let hd=0,tl=0;const add=i=>{if(!mask[i]&&dist(i,r,g,b)<=tol){mask[i]=1;q[tl++]=i}};seeds.forEach(add);
+while(hd<tl){const i=q[hd++],px=i%w,py=(i-px)/w;if(px>0)add(i-1);if(px<w-1)add(i+1);if(py>0)add(i-w);if(py<h-1)add(i+w)}}
+if(p.ck){const k=Math.max(2,Math.min(8,w>>4));let r=0,g=0,b=0,n=0;[0,w-k].forEach(ox=>{for(let j=0;j<k;j++)for(let i=0;i<k;i++){const t=(j*w+ox+i)*4;r+=a[t];g+=a[t+1];b+=a[t+2];n++}});r/=n;g/=n;b/=n;
+const sd=[];for(let i=0;i<w;i++)sd.push(i);const lim=Math.floor(h*.85);for(let j=0;j<lim;j++){sd.push(j*w);sd.push(j*w+w-1)}fill(sd,r,g,b)}
+p.cerase.forEach(t=>{const sx=Math.min(w-1,Math.max(0,Math.round(t[0]*w))),sy=Math.min(h-1,Math.max(0,Math.round(t[1]*h))),i=sy*w+sx,k=i*4;fill([i],a[k],a[k+1],a[k+2])});
+for(let i=0;i<N;i++){if(mask[i]){a[i*4+3]=0;continue}const px=i%w,py=(i-px)/w;if((px>0&&mask[i-1])||(px<w-1&&mask[i+1])||(py>0&&mask[i-w])||(py<h-1&&mask[i+w]))a[i*4+3]=Math.min(a[i*4+3],170)}
+x.putImageData(id,0,0);return c}
+function addErase(e){const p=P();if(!p.cloth)return;const r=canvas.getBoundingClientRect(),w=canvas.width,h=canvas.height,cx=(e.clientX-r.left)/r.width*w,cy=(e.clientY-r.top)/r.height*h,im=p.cloth,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,sc=w*p.cs/iw,dw=iw*sc,dh=ih*sc,nx=(cx-(w/2+p.cx*w-dw/2))/dw,ny=(cy-(h-dh+p.cy*h))/dh;
+if(nx<0||nx>1||ny<0||ny>1)return;p.cerase.push([nx,ny]);clothRebuild(p);draw();rs()}
+$('#clothErase').onclick=()=>{const v=!clothMode;setClothMode(v);if(v&&redMode){redMode=false;$('#reMode').classList.remove('active');$('#reMode').textContent='👁️ Korije je wouj (klike sou chak je)';draw()}};
+$('#clothUndo').onclick=()=>{const p=P();if(p.cerase.length)p.cerase.pop();else if(p.ck)p.ck=false;clothRebuild(p);sync();draw();renderSheet()};
+$('#ctol').oninput=e=>{const p=P();p.ctol=+e.target.value;$('#ctolVal').value=e.target.value;clothRebuild(p);draw();rs()};
+$('#reUndo').onclick=()=>{P().spots.pop();draw();renderSheet()};
+$('#reClear').onclick=()=>{P().spots=[];draw();renderSheet()};
+function draw(){canvas.width=600;canvas.height=Math.round(600*state.size[1]/state.size[0]);drawTo(canvas,P(),state.bg);try{if(clothOn()){clothHandles();if(P().cc)collarHandles()}}catch(_){}
+if(redMode&&P().img){const p=P(),x=canvas.getContext('2d'),m=geo(p,canvas.width,canvas.height);x.lineWidth=2;x.strokeStyle='#00c2ff';p.spots.forEach(sp=>{const q=spotXY(p,m,sp);x.beginPath();x.arc(q.x,q.y,Math.max(2,q.r),0,7);x.stroke()})}}
+function photoData(i,w,adj){const p=state.p[i].img?state.p[i]:(state.p[0].img?state.p[0]:state.p[1]);const c=document.createElement('canvas');c.width=w;c.height=Math.round(w*state.size[1]/state.size[0]);drawTo(c,adj?paperAdj(p):p,state.bg);return c.toDataURL('image/jpeg',.95)}
+function paperAdj(p){const K={g:[100,100,100],m:[102,104,104],o:[105,108,110]}[$('#ptype').value]||[100,100,100];return Object.assign({},p,{pgb:K[0]/100,pgc:K[1]/100,pgs:K[2]/100})}
+function layoutInfo(){
+const v=$('#paper').value.split(',').map(Number);let W=v[0],H=v[1];const land=$('#orient').value!=='p';if(!land){const t=W;W=H;H=t}
+const people=+$('#people').value,copies=+$('#copies').value,wmm=state.size[0],hmm=state.size[1],is64=Math.abs(Math.max(v[0],v[1])-152.4)<1&&Math.abs(Math.min(v[0],v[1])-101.6)<1;let g=1.5;
+const left=is64&&land&&((copies===4&&people===1)||(copies===2&&people===2)),pad=is64?0:8,padL=left?W*.03:pad;
+const lay=s=>{const tw=wmm*s,th=hmm*s,cw=W-padL-pad,ch=H-2*pad,fitC=Math.max(1,Math.floor((cw+g)/(tw+g))),want=copies===6?3:(is64&&copies===4&&people===1?2:copies),cols=Math.max(1,Math.min(want,fitC)),per=Math.ceil(copies/cols)*cols,rows=Math.ceil(per*people/cols),fitW=cols*(tw+g)-g<=cw+.01;
+return{tw,th,cw,ch,cols,per,rows,fitW,ok:fitW&&rows*(th+g)-g<=ch+.01}};
+const lay2=s=>{g=1.5;let r=lay(s);if(!r.ok&&is64){for(const gg of[1,.8,.6]){g=gg;r=lay(s);if(r.ok)break}if(!r.ok){g=1.5;r=lay(s)}}return r};
+let s=1;const sel=$('#pscale').value;if(sel==='fit'){for(let k=3;k>=.5;k-=.05){if(lay2(k).ok){s=k;break}}}else s=+sel;
+const R=lay2(s);return Object.assign({W,H,people,copies,g,left,pad,padL,is64,s},R)}
+function renderSheet(){shareFile=null;const bs=$('#sheetDl');if(bs&&!bs.disabled)bs.textContent=SHARE_LBL;const sh=$('#sheet');sh.innerHTML='';const L=layoutInfo(),st=(n,v)=>sh.style.setProperty(n,v);
+const lab=$('#paper').selectedOptions[0].text+(L.W>L.H?' · peyizaj':' · pòtrè')+' · '+$('#ptype').selectedOptions[0].text;
+$('#shHead').textContent='Planch '+lab;$('#shStat').textContent='🟢 Fòma enprime : '+lab+(L.ok?'':' — ⚠ foto yo pa antre nèt sou papye a');
+$('#pgStyle').textContent='@page{size:'+L.W+'mm '+L.H+'mm;margin:0}';
+sh.classList.toggle('nocut',!$('#cut').checked);
+st('--cols',L.cols);st('--wp',L.fitW?(L.tw/L.cw*100)+'%':'minmax(0,1fr)');st('--gx',(L.g/L.cw*100)+'%');st('--gy',(L.g/L.ch*100)+'%');
+st('--pad',(L.pad/L.W*100)+'%');st('--pl',(L.padL/L.W*100)+'%');
+st('--pw',L.W+'mm');st('--ph',L.H+'mm');st('--wmm',L.tw+'mm');st('--hmm',L.th+'mm');st('--gmm',L.g+'mm');st('--padm',L.pad+'mm');st('--plm',L.padL+'mm');
+sh.style.aspectRatio=L.ok?L.W+'/'+L.H:'auto';sh.style.justifyContent=L.left?'start':'center';sh.style.alignContent=L.is64?'center':'start';
+if(!anyImg())return;
+const px=Math.round(L.tw/25.4*(+$('#dpi').value));
+for(let p=0;p<L.people;p++){const data=photoData(p,px,true);for(let i=0;i<L.per;i++){const t=document.createElement('div');t.className='tile'+(i<L.copies?'':' ph');t.style.aspectRatio=state.size[0]+'/'+state.size[1];if(i<L.copies){const im=document.createElement('img');im.src=data;t.append(im)}sh.append(t)}}}
+['#paper','#orient','#pscale','#dpi','#cut'].forEach(q=>$(q).onchange=renderSheet);
+$('#ptype').onchange=()=>{$('#dpi').value=$('#ptype').value==='g'?'600':'300';renderSheet()};
+$('#people').onchange=()=>{if(+$('#people').value===2)$('#copies').value='4';renderSheet()};
+$('#copies').onchange=renderSheet;
+$('#reset').onclick=()=>{state.p[state.cur]=mk(P().img);state.bg=state.pend='#ffffff';$$('.swatch').forEach((x,i)=>x.classList.toggle('selected',i===0));sync();draw();renderSheet()};
+$('#download').onclick=()=>{if(!anyImg())return;const a=document.createElement('a');a.href=photoData(state.cur,Math.round(state.size[0]/25.4*(+$('#dpi').value)));a.download='photo-identite-moun'+(state.cur+1)+'.jpg';a.click()};
+$('#print').onclick=()=>{renderSheet();window.print()};
+
+sync();draw();renderSheet();
+
+const LOGO_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#06449f"/><rect x="17" y="9" width="30" height="39" rx="3" fill="#fff"/><circle cx="32" cy="24" r="7" fill="#0865df"/><path d="M20 46c0-8 6-12 12-12s12 4 12 12z" fill="#0865df"/><circle cx="47" cy="47" r="10" fill="#12a653" stroke="#06449f" stroke-width="2"/><path d="M42 47l4 4 7-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const DEF_LOGO='data:image/svg+xml,'+encodeURIComponent(LOGO_SVG),lg=$('#logo');
+function setLogo(u){lg.src=u;let f=document.getElementById('fav');if(!f){f=document.createElement('link');f.id='fav';f.rel='icon';document.head.appendChild(f)}f.href=u}
+let savedLogo=null;try{savedLogo=localStorage.getItem('blancoLogo')}catch(e){}
+setLogo(savedLogo||DEF_LOGO);
+lg.onclick=()=>$('#logoUp').click();
+$('#logoRst').onclick=()=>{try{localStorage.removeItem('blancoLogo')}catch(e){}setLogo(DEF_LOGO)};
+$('#logoUp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,256/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const u=c.toDataURL('image/png');try{localStorage.setItem('blancoLogo',u)}catch(e){}setLogo(u)};im.src=URL.createObjectURL(f)};
+
+function buildSheetCanvas(){const L=layoutInfo(),ppm=(+$('#dpi').value)/25.4,c=document.createElement('canvas');c.width=Math.round(L.W*ppm);c.height=Math.round(L.H*ppm);
+const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+const cw=L.W-L.padL-L.pad,ch=L.H-2*L.pad,gw0=L.cols*L.tw+(L.cols-1)*L.g,gh0=L.rows*L.th+(L.rows-1)*L.g,f=Math.min(1,cw/gw0,ch/gh0),tw=L.tw*f,th=L.th*f,g=L.g*f;
+const gw=L.cols*tw+(L.cols-1)*g,gh=L.rows*th+(L.rows-1)*g,x0=L.left?L.padL:L.padL+(cw-gw)/2,y0=L.is64?L.pad+(ch-gh)/2:L.pad,cut=$('#cut').checked,pw=Math.round(tw*ppm),ph=Math.round(th*ppm);
+for(let p=0;p<L.people;p++){const t=document.createElement('canvas');t.width=pw;t.height=Math.round(pw*state.size[1]/state.size[0]);
+const q=state.p[p].img?state.p[p]:(state.p[0].img?state.p[0]:state.p[1]);drawTo(t,paperAdj(q),state.bg);
+for(let i=0;i<L.copies;i++){const idx=p*L.per+i,px=Math.round((x0+(idx%L.cols)*(tw+g))*ppm),py=Math.round((y0+Math.floor(idx/L.cols)*(th+g))*ppm);
+x.drawImage(t,px,py,pw,ph);if(cut){x.strokeStyle='#999';x.lineWidth=Math.max(1,.2*ppm);x.strokeRect(px,py,pw,ph)}}}
+return c}
+$('#sheetDl').onclick=async()=>{if(!anyImg()){alert('Chwazi yon foto anvan.');return}
+const btn=$('#sheetDl'),dl=f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()};
+const trySh=async f=>{if(!navigator.share)return'none';try{if(navigator.canShare&&!navigator.canShare({files:[f]}))return'none';await navigator.share({files:[f]});return'ok'}catch(e){return e&&e.name==='AbortError'?'abort':(e&&e.name==='NotAllowedError'?'gesture':'fail')}};
+if(shareFile){const f=shareFile;shareFile=null;btn.textContent=SHARE_LBL;const r=await trySh(f);if(r==='ok'||r==='abort')return;dl(f);return}
+btn.disabled=true;btn.textContent='⏳ Ap prepare planch la…';
+const blob=await new Promise(res=>buildSheetCanvas().toBlob(res,'image/jpeg',.95));
+btn.disabled=false;btn.textContent=SHARE_LBL;
+const f=new File([blob],'planch-foto.jpg',{type:'image/jpeg'}),r=await trySh(f);
+if(r==='ok'||r==='abort')return;
+if(r==='gesture'){shareFile=f;btn.textContent='📲 Planch la pare — klike ankò pou chwazi aplikasyon an';return}
+dl(f);alert('Telefòn / navigatè sa a pa kapab ouvri lis aplikasyon yo dirèkteman (li bezwen HTTPS). Planch la telechaje: louvri l nan galri a epi voye l ak aplikasyon ou vle a.')};
+
+// ---- Lumyè po a (mezi + korije)
+const SKIN_R={d:[25,35],m:[35,50],l:[60,75]};
+function skinStats(p){if(!p.img)return null;const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;drawBase(c,p,'#ffffff');
+const w=c.width,h=c.height,x0=Math.round(w*.25),y0=Math.round(h*.10),x1=Math.round(w*.75),y1=Math.round(h*.62),d=c.getContext('2d').getImageData(x0,y0,x1-x0,y1-y0).data,Y=[];let clip=0,chs=0;
+for(let i=0;i<d.length;i+=8){const r=d[i],g=d[i+1],b=d[i+2],y6=.299*r+.587*g+.114*b,cb=128-.168736*r-.331264*g+.5*b,cr=128+.5*r-.418688*g-.081312*b;
+if(cb>=77&&cb<=127&&cr>=133&&cr<=173&&y6>15&&r>b){const y=.2126*r+.7152*g+.0722*b;Y.push(y);if(y>=245)clip++;chs+=Math.hypot(cb-128,cr-128)}}
+if(Y.length<300)return{n:Y.length};Y.sort((a,b)=>a-b);return{n:Y.length,pct:Y[Y.length>>1]/255*100,clip:clip/Y.length*100,chroma:chs/Y.length}}
+function updateSkinUI(){const p=P(),st=skinStats(p),R=SKIN_R[$('#skinType').value],rg=$('#skinRange'),mk=$('#skinMark'),res=$('#skinRes'),msg=$('#skinMsg');
+rg.style.left=R[0]+'%';rg.style.width=(R[1]-R[0])+'%';
+if(!p.img){res.textContent='Lumyè po a : —';msg.textContent='Chwazi yon foto anvan.';mk.style.display='none';return null}
+if(!st||st.pct==null){res.textContent='Lumyè po a : —';msg.textContent='Pa jwenn ase po nan mitan foto a. Mete vizaj la nan mitan (Placement) epi eseye ankò.';mk.style.display='none';return null}
+mk.style.display='block';mk.style.left=Math.max(0,Math.min(100,st.pct))+'%';
+const v=st.pct,ok=v>=R[0]&&v<=R[1];res.textContent='Lumyè po a : '+v.toFixed(0)+' %  (objektif '+R[0]+'–'+R[1]+' %)';res.style.color=ok?'#15803d':'#b45309';
+const m=[];m.push(ok?'✔ Lumyè a bon pou tip po sa a.':v<R[0]?'⚠ Twò fonse ('+(R[0]-v).toFixed(0)+' pwen anba). Ogmante Limyè a oswa klike « Korije lumyè a ».':'⚠ Twò klè ('+(v-R[1]).toFixed(0)+' pwen anwo). Bese Limyè a, sinon po a ka sanble gri ak delave.');
+if(st.clip>2)m.push('⚠ '+st.clip.toFixed(0)+' % nan po a brile (twò blan). Bese Limyè a pou kenbe detay pomèt, fwon ak nen.');
+if(st.chroma<12)m.push('⚠ Po a sanble gri / delave. Ogmante Koulè a yon ti kras.');
+msg.innerHTML=m.join('<br>');return st}
+$('#skinMeasure').onclick=updateSkinUI;
+$('#skinType').onchange=updateSkinUI;
+$('#skinFix').onclick=()=>{const p=P();if(!p.img){alert('Chwazi yon foto anvan.');return}const R=SKIN_R[$('#skinType').value],tg=(R[0]+R[1])/2;let st=skinStats(p);if(!st||st.pct==null){updateSkinUI();return}
+for(let i=0;i<6&&Math.abs(st.pct-tg)>.6;i++){p.br=Math.round(Math.max(70,Math.min(130,p.br*tg/Math.max(st.pct,1))));st=skinStats(p);if(!st||st.pct==null)break}
+sync();draw();renderSheet();const s2=updateSkinUI();if(s2&&s2.pct!=null&&(s2.pct<R[0]-.5||s2.pct>R[1]+.5))$('#skinMsg').innerHTML+='<br>ℹ️ Limit Limyè a rive (70–130 %). Pou pi bon rezilta, chwazi yon foto ki gen pi bon limyè.'};
+['br','co','sa'].forEach(i=>$('#'+i).addEventListener('change',()=>{if($('#retouch').offsetParent)updateSkinUI()}));
+document.querySelectorAll('[data-tab=retouch]').forEach(b=>b.addEventListener('click',()=>setTimeout(updateSkinUI,60)));
+// ---- Efase foto a (bouton anba foto a)
+// ---- Bouton pou deplase pwent kou a
+function neckMove(tip,dir){const p=P();if(!p.cloth)return;if(!p.nk)p.nk=2;const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),s=.004,sy=.003;
+if(tip==='C'){if(dir=='l'||dir=='r')p.nax=cl((p.nax||0)+(dir=='l'?-s:s),-.15,.15);else p.nd=cl(p.nd+(dir=='u'?-sy:sy),.02,.25)}
+else{const Lf=tip==='L',kx=Lf?'nl':'nq',ky=Lf?'nly':'nry';
+if(dir=='l')p[kx]=cl((p[kx]||0)+(Lf?-s:s),-.1,p.nw);else if(dir=='r')p[kx]=cl((p[kx]||0)+(Lf?s:-s),-.1,p.nw);
+else if(dir=='u')p[ky]=cl((p[ky]||0)-sy,-.03,.2);else p[ky]=cl((p[ky]||0)+sy,-.03,.2)}
+draw()}
+$$('#neckBox [data-tip]').forEach(b=>{let tm=0,iv=0,on=false;const fn=()=>neckMove(b.dataset.tip,b.dataset.d),stop=()=>{if(!on)return;on=false;clearTimeout(tm);clearInterval(iv);renderSheet()};
+b.addEventListener('pointerdown',e=>{e.preventDefault();on=true;fn();tm=setTimeout(()=>{iv=setInterval(fn,70)},350)});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();renderSheet()}});b.oncontextmenu=e=>e.preventDefault()});
+$('#neckShape').onclick=()=>{const p=P();if(!p.cloth)return;p.nk=p.nk===1?2:1;sync();draw();renderSheet()};
+$('#ntl').oninput=e=>{P().ntol=+e.target.value;$('#ntlVal').value=e.target.value;draw()};$('#ntl').onchange=()=>renderSheet();
+$('#nsh').oninput=e=>{P().nsh=+e.target.value;$('#nshVal').value=e.target.value;draw()};$('#nsh').onchange=()=>renderSheet();
+$('#neckReset').onclick=()=>{Object.assign(P(),{nk:0,nl:0,nq:0,nly:0,nry:0,nax:0,nd:.08,ntol:90,nsh:0});draw();renderSheet()};
+
+$('#photoDel').onclick=()=>{const i=state.cur;if(!state.p[i].img){alert('Pa gen foto pou efase.');return}if(!confirm('Efase foto a pou ou mete yon nouvo ?'))return;state.p[i]=mk();setCur(i);renderSheet();const a=anyImg();$('#download').disabled=!a;$('#print').disabled=!a};
+
+
+
+// ---- Retire fon lokal (san entènèt) ----
+$('#btol').oninput=e=>{$('#btolVal').value=e.target.value};
+$('#restoreBg').onclick=()=>{const p=P();if(p.orig){p.img=p.orig;draw();renderSheet()}};
+$('#reframe').onclick=()=>{const p=P();if(!p.img)return alert('Chwazi yon foto anvan.');p.zoom=1;p.rot=0;p.ox=0;p.oy=0;sync();draw();renderSheet()};
+$('#localBg').onclick=async()=>{const p=P();if(!p.img)return alert('Chwazi yon foto anvan.');if(!p.orig)p.orig=p.img;const r=await cutLocal(p.orig,+$('#btol').value);p.img=r.img;sync();draw();renderSheet()};
+// ---- Flèch pou foto a ----
+document.querySelectorAll('#pad2 button').forEach(b=>{const f=()=>{const p=P(),m=b.dataset.m,s=.005,k=v=>Math.max(-.5,Math.min(.5,v));if(m=='u')p.oy=k(p.oy-s);if(m=='d')p.oy=k(p.oy+s);if(m=='l')p.ox=k(p.ox-s);if(m=='r')p.ox=k(p.ox+s);if(m=='rl')p.rot=Math.max(-45,p.rot-1);if(m=='rr')p.rot=Math.min(45,p.rot+1);if(m=='c'){p.ox=0;p.oy=0;p.rot=0}$('#rotate').value=p.rot;$('#rotateVal').value=p.rot+'°';draw()};let t;
+b.onpointerdown=e=>{e.preventDefault();f();clearInterval(t);t=setInterval(f,70)};
+['pointerup','pointerleave','pointercancel'].forEach(ev=>b['on'+ev]=()=>{if(t){clearInterval(t);t=0;renderSheet();sync()}})});
+$('#clothReset').onclick=()=>{const p=P();Object.assign(p,{gl:0,gr:0,sdl:0,sdr:0,nly:0,nry:0,nax:0,ncx:0,ncy:0,vs:1,nl:0,nq:0,nk:0,cr:0,cc:false,ny:0,wl:.12,wr:.12,hl:.11,hr:.11,tl:.015,tr:.015,crot:0,il:.6,ir:.6,lb:0,rb:0,sxl:0,syl:0,sal:0,sxr:0,syr:0,sar:0,ncx:0,ncy:0});sync();draw();renderSheet()};
+// ---- Telechaje planch 4x6 ----
+$('#dl46').onclick=()=>{if(!anyImg()){alert('Chwazi yon foto anvan.');return}
+const pa=$('#paper'),or=$('#orient'),o1=pa.value,o2=or.value;pa.value='152.4,101.6';or.value='l';let c;try{c=buildSheetCanvas()}finally{pa.value=o1;or.value=o2}
+c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='planch-4x6.jpg';document.body.appendChild(a);a.click();a.remove()},'image/jpeg',.95)};
+// ---- Flèch deplasman / pivote ----
+document.querySelectorAll('#pad button').forEach(b=>{const f=()=>{const p=P(),m=b.dataset.m,s=.005;if(m=='u')p.cy-=s;if(m=='d')p.cy+=s;if(m=='l')p.cx-=s;if(m=='r')p.cx+=s;if(m=='rl')p.cr=Math.max(-45,(p.cr||0)-1);if(m=='rr')p.cr=Math.min(45,(p.cr||0)+1);if(m=='c'){p.cx=0;p.cr=0}$('#crVal').textContent=(p.cr||0)+'°';draw()};let t;
+b.onpointerdown=e=>{e.preventDefault();f();clearInterval(t);t=setInterval(f,70)};
+['pointerup','pointerleave','pointercancel'].forEach(ev=>b['on'+ev]=()=>{if(t){clearInterval(t);t=0;renderSheet();sync()}})});
+$('#collarBtn').onclick=()=>{const p=P();if(!p.cloth){alert('Chwazi yon vètman anvan.');return}p.cc=!p.cc;sync();draw();renderSheet()};
+$('#ccReset').onclick=()=>{Object.assign(P(),{nx:0,ny:0,wl:.12,wr:.12,hl:.11,hr:.11,tl:.015,tr:.015,crot:0,il:.6,ir:.6,lb:0,rb:0,sxl:0,syl:0,sal:0,sxr:0,syr:0,sar:0,ncx:0,ncy:0});draw();renderSheet()};
+$('#ccb').onchange=e=>{P().cb=e.target.checked;draw();renderSheet()};
+$('#ccol').oninput=e=>{P().ccol=e.target.value;draw();rs()};
+$('#ccAuto').onclick=()=>{P().ccol='';draw();renderSheet()};
+$('#cflip').onclick=()=>{const p=P();p.cf=!p.cf;draw();renderSheet()};
+// ---- Enstale app (PWA) ----
+let deferredInstall=null;
+const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(isStandalone())$('#installBtn').classList.add('hidden');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;$('#installBtn').classList.add('hidden')});
+$('#installBtn').onclick=async()=>{
+if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
+if(location.protocol==='file:'){alert('Pou enstale app la, ou dwe louvri l nan yon lyen entènèt (https), pa dirèkteman nan fichye a.');return}
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+alert(ios?'Sou iPhone / iPad: klike bouton Pataje (kare ak flèch anlè a), epi chwazi "Sur l\u2019écran d\u2019accueil" (Add to Home Screen).':(/^((?!chrome|chromium|android|edg).)*safari/i.test(navigator.userAgent)?'Sou Mac (Safari): klike meni Fichier, epi chwazi "Ajouter au Dock".':'Klike meni navigatè a (⋮ oswa ⋯), epi chwazi "Enstale app" oswa "Ajoute sou ekran dakèy" (Install app / Add to Home screen).'))};
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js?v=8').catch(()=>{});
+
+// ===================== ✨ REPARE FOTO A OTOMATIK (paspò) =====================
+// Yon sèl klik : retire aryè plan + mete blan, dwatize/santre/ajiste tèt la, korije limyè po a, ajoute netete.
+const autoBtn=$('#autoFix'),autoMsg=$('#autoMsg'),autoUndo=$('#autoUndo'),AUTO_LBL=autoBtn.textContent;
+let autoSnap=null;
+const aCl=(v,a,b)=>Math.max(a,Math.min(b,v)),aW=im=>im.naturalWidth||im.width,aH=im=>im.naturalHeight||im.height;
+const aWait=()=>new Promise(r=>setTimeout(r,30));
+const aLoad=u=>new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ko(new Error('img'));im.src=u});
+const aTimeout=(pr,ms)=>{let t;return Promise.race([pr,new Promise((_,ko)=>{t=setTimeout(()=>ko(new Error('timeout')),ms)})]).finally(()=>clearTimeout(t))};
+const aMedian=a=>{a=a.filter(v=>isFinite(v)).sort((x,y)=>x-y);const n=a.length;return n?(n%2?a[n>>1]:(a[n/2-1]+a[n/2])/2):NaN};
+
+// Retire fon lokal (san entènèt) : flood-fill ki pati sou koulè kwen yo
+function cutLocal(src,tol){return new Promise(ok=>{
+const iw=aW(src),ih=aH(src),m=Math.min(1,1600/Math.max(iw,ih)),w=Math.round(iw*m),h=Math.round(ih*m),c=document.createElement('canvas');c.width=w;c.height=h;
+const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,w,h);const id=x.getImageData(0,0,w,h),a=id.data,N=w*h,mask=new Uint8Array(N),q=new Int32Array(N),k=Math.max(4,w>>6);
+let r=0,g=0,b=0,n=0;[0,w-k].forEach(ox=>{for(let j=0;j<k;j++)for(let i=0;i<k;i++){const t=(j*w+ox+i)*4;r+=a[t];g+=a[t+1];b+=a[t+2];n++}});r/=n;g/=n;b/=n;
+let hd=0,tl=0;const add=i=>{if(mask[i])return;const t=i*4,d=Math.hypot(a[t]-r,a[t+1]-g,a[t+2]-b);if(d<=tol){mask[i]=1;q[tl++]=i}};
+for(let i=0;i<w;i++)add(i);const lim=Math.floor(h*.85);for(let j=0;j<lim;j++){add(j*w);add(j*w+w-1)}
+while(hd<tl){const i=q[hd++],px=i%w,py=(i-px)/w;if(px>0)add(i-1);if(px<w-1)add(i+1);if(py>0)add(i-w);if(py<h-1)add(i+w)}
+const edge=i=>{const px=i%w,py=(i-px)/w;return(px>0&&mask[i-1]==1)||(px<w-1&&mask[i+1]==1)||(py>0&&mask[i-w]==1)||(py<h-1&&mask[i+w]==1)};
+let keep=0;for(let i=0;i<N;i++){if(mask[i]==1)a[i*4+3]=0;else{keep++;if(edge(i)){a[i*4+3]=150;mask[i]=2}}}
+x.putImageData(id,0,0);c.toBlob(bl=>aLoad(URL.createObjectURL(bl)).then(im=>ok({img:im,keep:keep/N})),'image/png')})}
+
+// Analiz silwèt la (apre fon an retire) : tèt la ant ki wotè, ki kote l ye
+function aSilBin(b,w,h){
+const N=w*h,lab=new Int32Array(N),q=new Int32Array(N);let best=0,bestId=0,id=0,tot=0;
+for(let i=0;i<N;i++){if(!b[i])continue;tot++;if(lab[i])continue;id++;let hd=0,tl=0,n=0;q[tl++]=i;lab[i]=id;
+while(hd<tl){const j=q[hd++];n++;const x=j%w;
+if(x>0&&b[j-1]&&!lab[j-1]){lab[j-1]=id;q[tl++]=j-1}
+if(x<w-1&&b[j+1]&&!lab[j+1]){lab[j+1]=id;q[tl++]=j+1}
+if(j>=w&&b[j-w]&&!lab[j-w]){lab[j-w]=id;q[tl++]=j-w}
+if(j<N-w&&b[j+w]&&!lab[j+w]){lab[j+w]=id;q[tl++]=j+w}}
+if(n>best){best=n;bestId=id}}
+const keep=tot/N;if(best<N*.04||best>N*.93)return{ok:false,keep};
+const W=new Float32Array(h),CX=new Float32Array(h);
+for(let y=0;y<h;y++){let l=-1,r=-1,n=0;for(let x=0;x<w;x++)if(lab[y*w+x]===bestId){if(l<0)l=x;r=x;n++}W[y]=n;CX[y]=l<0?-1:(l+r)/2}
+const mn=Math.max(3,w*.015);let top=-1,bot=-1;for(let y=0;y<h;y++)if(W[y]>=mn){if(top<0)top=y;bot=y}
+if(top<0||bot-top<h*.2)return{ok:false,keep};
+const bh=bot-top+1,S=new Float32Array(h);for(let y=0;y<h;y++){let s=0,c=0;for(let k=-2;k<=2;k++){const j=y+k;if(j>=0&&j<h){s+=W[j];c++}}S[y]=s/c}
+let runMax=0,minW=1e9,stage=1,ySh=-1;
+for(let y=top;y<=bot;y++){const s=S[y];
+if(stage===1){if(s>=runMax)runMax=s;else if(s<runMax*.86&&y>top+bh*.12){stage=2;minW=s}}
+else if(s<minW)minW=s;else if(s>minW*1.22){ySh=y;break}}
+let yPl=-1;if(stage===2)for(let y=top+Math.ceil(bh*.12);y<=(ySh>0?ySh:bot);y++){if(S[y]<=minW*1.1&&S[y]<runMax*.9){yPl=y;break}}
+const E=[];if(ySh>0&&yPl>0)E.push((yPl-top)/.88);if(ySh>0)E.push((ySh-top)/1.25);E.push(1.42*runMax);
+const good=E.filter(v=>v>w*.15&&v<bh*.98),Hh=good.length?aMedian(good):Math.min(bh*.6,1.42*runMax);
+const cs=[];for(let y=Math.round(top+.15*Hh);y<=Math.min(bot,Math.round(top+.75*Hh));y++)if(CX[y]>=0)cs.push(CX[y]);
+return{ok:true,keep,topV:top/h,hhV:Hh/h,cxU:aMedian(cs)/w,neck:ySh>0}}
+function aSil(img){const iw=aW(img),ih=aH(img),m=Math.min(1,300/Math.max(iw,ih)),w=Math.max(8,Math.round(iw*m)),h=Math.max(8,Math.round(ih*m)),c=document.createElement('canvas');c.width=w;c.height=h;
+const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h).data,b=new Uint8Array(w*h);for(let i=0;i<b.length;i++)b[i]=d[i*4+3]>110?1:0;return aSilBin(b,w,h)}
+
+async function aCutBest(src){
+for(const tol of[40,60,80]){try{const r=await cutLocal(src,tol),s=aSil(r.img);if(s.ok&&r.keep>.05&&r.keep<.9)return{img:r.img,how:'lokal',sil:s}}catch(e){}}
+return null}
+
+// Deteksyon vizaj (MediaPipe, via entènèt, kach apre premye fwa a). Si pa mache => null, epi silwèt la sèvi.
+let aLM=null;
+async function aLandmarker(){if(!aLM){aLM=(async()=>{const B='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',mod=await import(B+'/+esm'),V=mod.FaceLandmarker?mod:(mod.default||mod),fs=await V.FilesetResolver.forVisionTasks(B+'/wasm');
+return V.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'IMAGE',numFaces:2,outputFaceBlendshapes:true})})();aLM.catch(()=>{aLM=null})}return aLM}
+async function aFace(src){try{
+if(navigator.onLine===false&&!aLM)return null;
+const lm=await aTimeout(aLandmarker(),60000),iw=aW(src),ih=aH(src),m=Math.min(1,1024/Math.max(iw,ih)),c=document.createElement('canvas');c.width=Math.round(iw*m);c.height=Math.round(ih*m);
+const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);
+const r=lm.detect(c),F=r&&r.faceLandmarks;if(!F||!F.length)return{none:true};
+let bi=0,bl=0;F.forEach((L,i)=>{const d=Math.hypot((L[152].x-L[10].x)*c.width,(L[152].y-L[10].y)*c.height);if(d>bl){bl=d;bi=i}});
+const L=F[bi],ar=c.width/c.height,eyeDx=(L[263].x-L[33].x)*ar,eyeDy=L[263].y-L[33].y,roll=Math.atan2(eyeDy,eyeDx)*180/Math.PI;
+const dl=Math.abs(L[1].x-L[234].x),dr=Math.abs(L[454].x-L[1].x),bs={};
+((r.faceBlendshapes&&r.faceBlendshapes[bi]&&r.faceBlendshapes[bi].categories)||[]).forEach(k=>bs[k.categoryName]=k.score);
+return{x10:L[10].x,y10:L[10].y,x152:L[152].x,y152:L[152].y,roll,yaw:Math.abs(dl-dr)/Math.max(1e-6,dl+dr),faces:F.length,bs}
+}catch(e){return null}}
+
+// Kalkile zoom / kote / wotasyon pou tèt la antre nan nòm yo, san kite kwen foto a parèt vid anba oswa sou kote
+function aPlace(o){
+const th=o.rot*Math.PI/180,co=Math.cos(th),si=Math.sin(th),R=(x,y)=>[x*co-y*si,x*si+y*co],base=Math.max(o.w/o.SW,o.h/o.SH);
+const rc=R(o.crown[0]-o.SW/2,o.crown[1]-o.SH/2),rk=R(o.chin[0]-o.SW/2,o.chin[1]-o.SH/2),k=rk[1]-rc[1];
+if(!(k>1))return null;
+const mt=f=>.32*(1-f),mid=[(o.crown[0]+o.chin[0])/2,(o.crown[1]+o.chin[1])/2],rm=R(mid[0]-o.SW/2,mid[1]-o.SH/2);
+const gaps=t=>{const g={top:0,bot:0,l:0,r:0};[[0,0],[o.w,0],[0,o.h],[o.w,o.h]].forEach(([X,Y])=>{const dx=X-t.cx,dy=Y-t.cy,u=(dx*co+dy*si)/t.s+o.SW/2,v=(-dx*si+dy*co)/t.s+o.SH/2;
+g.l=Math.max(g.l,-u*t.s);g.r=Math.max(g.r,(u-o.SW)*t.s);const ov=Math.max(0,-v,v-o.SH)*t.s;if(Y===0)g.top=Math.max(g.top,ov);else g.bot=Math.max(g.bot,ov)});return g};
+const okG=g=>g.bot<=1.5&&g.l<=1.5&&g.r<=1.5&&(o.topGapOk||g.top<=1.5);
+const fit=f=>{const t={f,s:f*o.h/k};t.cx=o.w/2-rm[0]*t.s;t.cy=mt(f)*o.h-rc[1]*t.s;let g=gaps(t);
+if(g.bot>1.5){t.cy-=Math.min(g.bot,Math.max(0,(mt(f)-.03)*o.h));g=gaps(t)}
+if(g.l>1.5&&g.r<=1.5)t.cx-=Math.min(g.l,o.w*.06);else if(g.r>1.5&&g.l<=1.5)t.cx+=Math.min(g.r,o.w*.06);
+g=gaps(t);t.g=g;t.ok=okG(g);return t};
+let pick=null;for(let f=o.f0;f<=o.fmax+1e-9;f+=.005){const t=fit(f);if(t.ok){pick=t;break}}
+let gap=false;if(!pick){pick=fit(o.f0);gap=true}
+return{zoom:pick.s/base,ox:(pick.cx-o.w/2)/o.w,oy:(pick.cy-o.h/2)/o.w,f:pick.f,gap,scale:pick.s}}
+
+// Limyè po a + netete
+function aLight(p){p.br=p.co=p.sa=100;p.sm=0;p.sh=0;
+let st=skinStats(p);if(!st||st.pct==null)return null;
+let b=null,bd=1e9;[['d',25,35],['m',35,50],['l',60,75]].forEach(r=>{const d=st.pct<r[1]?r[1]-st.pct:st.pct>r[2]?st.pct-r[2]:0,sc=d*100+Math.abs(st.pct-(r[1]+r[2])/2);if(sc<bd){bd=sc;b=r}});
+$('#skinType').value=b[0];const tg=aCl(st.pct,b[1]+3,b[2]-3);
+for(let i=0;i<6&&st&&st.pct!=null&&Math.abs(st.pct-tg)>.8;i++){p.br=Math.round(aCl(p.br*tg/Math.max(st.pct,1),70,130));st=skinStats(p)}
+for(let i=0;i<3&&st&&st.clip>2&&p.br>78;i++){p.br-=4;st=skinStats(p)}
+if(st&&st.chroma!=null&&st.chroma<12)p.sa=115;
+p.sh=30;return st}
+
+function aSwatch(){$$('.swatch').forEach(x=>x.classList.toggle('selected',x.dataset.color===state.pend))}
+autoBtn.onclick=async()=>{
+const idx=state.cur,p=state.p[idx];if(!p.img){alert('Chwazi yon foto anvan.');return}
+autoBtn.disabled=true;autoMsg.style.display='none';autoUndo.classList.add('hidden');
+const snap={idx,img:p.img,orig:p.orig,zoom:p.zoom,rot:p.rot,ox:p.ox,oy:p.oy,br:p.br,co:p.co,sa:p.sa,sm:p.sm,sh:p.sh,bg:state.bg,pend:state.pend},ok=[],wr=[];
+try{
+autoBtn.textContent='⏳ 1/3 Ap analize foto a (vizaj + aryè plan)…';await aWait();
+if(!p.orig)p.orig=p.img;const src=p.orig;
+const[face,cut]=await Promise.all([aFace(src),aCutBest(src)]);
+autoBtn.textContent='⏳ 2/3 Ap mete foto a nan plas…';await aWait();
+p.img=cut?cut.img:src;state.bg=state.pend='#ffffff';aSwatch();
+if(cut)ok.push('Aryè plan retire ('+cut.how+') epi mete blan.');else wr.push('Mwen pa t rive retire aryè plan an. Sèvi ak yon foto ki gen fon plat ak yon sèl koulè, oswa konekte entènèt pou AI a travay.');
+const SW=p.img.width,SH=p.img.height,sil=cut&&cut.sil;let crown=null,chin=null,rot=0,how='';
+if(face&&face.x10!=null){
+const p10=[face.x10*SW,face.y10*SH],p152=[face.x152*SW,face.y152*SH],fl=Math.hypot(p152[0]-p10[0],p152[1]-p10[1]);let cy=p10[1]-.2*fl;
+if(sil&&sil.ok){const c=sil.topV*SH;if(c<p10[1]-.02*fl&&c>p10[1]-.95*fl)cy=c}
+const ax=(p152[0]-p10[0])/fl,ay=(p152[1]-p10[1])/fl;crown=ay>.5?[p10[0]+ax*(cy-p10[1])/ay,cy]:[p10[0],cy];chin=p152;rot=aCl(-face.roll,-20,20);how='vizaj';
+if(face.faces>1)wr.push('Mwen wè plis pase yon vizaj nan foto a. Pou paspò a, dwe gen yon sèl moun.');
+const B=face.bs||{};
+if((B.eyeBlinkLeft||0)>.6||(B.eyeBlinkRight||0)>.6)wr.push('Je yo sanble fèmen oswa mwatye fèmen. Pran yon lòt foto ak je louvri.');
+if((B.jawOpen||0)>.3)wr.push('Bouch la sanble louvri. Paspò mande bouch fèmen.');
+if(((B.mouthSmileLeft||0)+(B.mouthSmileRight||0))/2>.55)wr.push('Ou ap souri twòp. Paspò mande yon ekspresyon nòmal.');
+if(face.yaw>.2)wr.push('Tèt la sanble vire sou kote. Gade dwat devan kamera a.');
+}else if(sil&&sil.ok&&isFinite(sil.cxU)){crown=[sil.cxU*SW,sil.topV*SH];chin=[crown[0],crown[1]+sil.hhV*SH];how='silwèt'}
+let pl=null;const FW=600,FH=Math.round(600*state.size[1]/state.size[0]);
+if(crown){const sq=state.size[0]/state.size[1]>=.9;
+pl=aPlace({SW,SH,w:FW,h:FH,crown,chin,rot,f0:sq?.61:.75,fmax:sq?.67:.79,topGapOk:!!cut});}
+if(pl){p.zoom=aCl(pl.zoom,.5,3);p.rot=Math.round(rot*10)/10;p.ox=aCl(pl.ox,-.5,.5);p.oy=aCl(pl.oy,-.5,.5);
+ok.push('Foto a santre, tèt la pran apeprè '+Math.round(pl.f*100)+' % wotè foto a'+(Math.abs(rot)>=1?' (dwatize '+Math.abs(Math.round(rot))+'°).':'.'));
+if(pl.gap)wr.push('Foto orijinal la twò sere (pa gen ase espas anba oswa sou kote). Pran yon foto ki montre tout tèt ak zepòl yo.');
+if(how==='silwèt')wr.push('Mwen pa t ka detekte vizaj la (pa gen entènèt), kidonk pozisyon an apwoksimatif. Gade l epi ajiste l ak flèch yo si sa nesesè.');
+const needPx=state.size[0]/25.4*300,havePx=FW/pl.scale;if(havePx<needPx*.85)wr.push('Foto a gen ti rezolisyon ('+Math.round(havePx)+' piksèl pou lajè foto a). Li ka parèt flou lè ou enprime l. Itilize yon foto pi gwo.');
+}else{p.zoom=1;p.rot=0;p.ox=0;p.oy=0;wr.push('Mwen pa t jwenn tèt la pou mete l nan plas. Ajiste Zoom ak Kote ak men.')}
+autoBtn.textContent='⏳ 3/3 Ap korije limyè ak netete…';await aWait();
+sync();draw();const st=aLight(p);
+if(st&&st.pct!=null)ok.push('Limyè po a korije ('+Math.round(st.pct)+' %), foto a fè pi klè ak pi nèt.');else{p.sh=30;wr.push('Mwen pa t jwenn ase po pou mezire limyè a. Mete vizaj la nan mitan epi eseye ankò.')}
+sync();draw();renderSheet();$('#download').disabled=false;$('#print').disabled=false;
+autoSnap=snap;autoUndo.classList.remove('hidden');
+if(matchMedia('(max-width:650px)').matches)document.querySelector('.previewwrap').scrollIntoView({behavior:'smooth',block:'center'});
+}catch(e){
+Object.assign(p,{img:snap.img,orig:snap.orig,zoom:snap.zoom,rot:snap.rot,ox:snap.ox,oy:snap.oy,br:snap.br,co:snap.co,sa:snap.sa,sm:snap.sm,sh:snap.sh});state.bg=snap.bg;state.pend=snap.pend;aSwatch();sync();draw();renderSheet();
+ok.length=0;wr.length=0;wr.push('Yon erè rive pandan reparasyon an, kidonk mwen remèt foto a jan li te ye a. Eseye ankò.')}
+autoMsg.innerHTML=ok.map(t=>'✅ '+t).concat(wr.map(t=>'⚠️ '+t)).join('<br>');autoMsg.style.display='block';
+autoBtn.disabled=false;autoBtn.textContent=AUTO_LBL};
+autoUndo.onclick=()=>{const s=autoSnap;if(!s)return;const p=state.p[s.idx];
+Object.assign(p,{img:s.img,orig:s.orig,zoom:s.zoom,rot:s.rot,ox:s.ox,oy:s.oy,br:s.br,co:s.co,sa:s.sa,sm:s.sm,sh:s.sh});state.bg=s.bg;state.pend=s.pend;aSwatch();
+sync();draw();renderSheet();autoUndo.classList.add('hidden');autoMsg.style.display='none';autoSnap=null};
+['#upload','#upload2','#reset'].forEach(s=>$(s).addEventListener(s==='#reset'?'click':'change',()=>{autoSnap=null;autoUndo.classList.add('hidden');autoMsg.style.display='none'}));
+
+
+</script>
+</body></html>
